@@ -2049,6 +2049,7 @@
     function showToast(msg, actionLabel, action, ms) {
       const el = document.getElementById('app-toast');
       if (!el) return;
+      el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';   // swipe ke baad ki styles saaf
       el.querySelector('.at-msg').textContent = msg;
       const btn = el.querySelector('.at-act');
       if (actionLabel) {
@@ -2064,6 +2065,55 @@
       const el = document.getElementById('app-toast');
       if (el) el.classList.remove('show');
     }
+    /* Toast ko swipe (left / right / neeche) karke hata sakte hain: backup reminder, undo, alerts sab par */
+    (function () {
+      const el = document.getElementById('app-toast'); if (!el) return;
+      el.style.touchAction = 'none';
+      let sx = 0, sy = 0, dx = 0, dy = 0, down = false, drag = false, pid = null, blockClick = false;
+      const clear = () => { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; };
+      el.addEventListener('pointerdown', ev => {
+        if (!el.classList.contains('show') || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+        down = true; drag = false; sx = ev.clientX; sy = ev.clientY; dx = dy = 0; pid = ev.pointerId;
+      });
+      el.addEventListener('pointermove', ev => {
+        if (!down || ev.pointerId !== pid) return;
+        dx = ev.clientX - sx; dy = ev.clientY - sy;
+        if (!drag && (Math.abs(dx) > 8 || dy > 8)) {
+          drag = true;
+          try { el.setPointerCapture(pid); } catch (e) {}
+          clearTimeout(appToastTimer);          // swipe ke time auto-hide ruke
+          el.style.transition = 'none';
+        }
+        if (drag) {
+          const y = Math.max(0, dy), w = el.offsetWidth || 300;
+          el.style.transform = `translate(calc(-50% + ${dx}px), ${y}px)`;
+          el.style.opacity = String(Math.max(0.15, 1 - Math.max(Math.abs(dx) / w, y / 90)));
+        }
+      });
+      const end = ev => {
+        if (!down || (ev && ev.pointerId !== pid)) return;
+        down = false;
+        if (!drag) return;
+        blockClick = true; setTimeout(() => { blockClick = false; }, 350);
+        const w = el.offsetWidth || 300, away = Math.abs(dx) > w * 0.3 || dy > 50;
+        el.style.transition = 'transform .2s ease, opacity .2s ease';
+        if (away && ev && ev.type !== 'pointercancel') {
+          const horiz = Math.abs(dx) >= dy;
+          el.style.transform = horiz ? `translate(calc(-50% + ${(dx > 0 ? 1 : -1) * window.innerWidth}px), 0)` : 'translate(-50%, 160px)';
+          el.style.opacity = '0';
+          clearTimeout(appToastTimer);
+          setTimeout(() => { el.classList.remove('show'); clear(); }, 210);
+        } else {
+          el.style.transform = 'translate(-50%, 0)'; el.style.opacity = '1';
+          setTimeout(clear, 210);
+          appToastTimer = setTimeout(hideAppToast, 4000);   // wapas aaya to thodi der aur dikhe
+        }
+        drag = false;
+      };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('click', ev => { if (blockClick) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+    })();
 
     /* ---------- Budgets ---------- */
     function loadBudgets() {
@@ -2328,6 +2378,76 @@
       const date = isISODate(o.date) && o.date <= todayISO() ? o.date : todayISO();
       return { type: o.type === 'IN' ? 'IN' : 'OUT', amount, note: (rawP && party !== rawP ? String(o.note || fallbackNote || '').split(rawP).join(party) : String(o.note || fallbackNote || '')).slice(0, 200), category: String(o.category || 'General'), mode, date, party, fixedFrom: (rawP && party.toLowerCase() !== rawP.toLowerCase()) ? rawP : '' };
     }
+    /* ---- Munim smart udhar: "pura baaki" (full) aur "pichli baar jitna" (same_as_last) ---- */
+    function aiBalTxt(b) { return Math.abs(b) < 0.005 ? 'barabar' : (b > 0 ? 'lena ₹' : 'dena ₹') + fmt(Math.abs(b)); }
+    function aiPartyBalBefore(e, i) {
+      const g = partyGroups().find(x => x.key === partyKey(e.party));
+      let bal = g ? g.bal : 0;
+      aiPending.forEach((o, k) => { if (k < i && o.party && partyKey(o.party) === partyKey(e.party)) bal += o.type === 'OUT' ? o.amount : -o.amount; });
+      return bal;
+    }
+    function aiPartyInfo(e, i) {
+      if (!e.party) return '';
+      const bal = aiPartyBalBefore(e, i), after = bal + (e.type === 'OUT' ? e.amount : -e.amount), nm = esc(e.party);
+      const reduces = (e.type === 'IN' && bal > 0.005) || (e.type === 'OUT' && bal < -0.005);
+      let out = `<div class="ai-sub">${nm}: abhi ${aiBalTxt(bal)} → entry ke baad ${aiBalTxt(after)}</div>`;
+      const gg = partyGroups().find(x => x.key === partyKey(e.party));
+      if (gg && gg.list.length) {
+        const hist = gg.list.slice().sort((a, b) => entryDateISO(b).localeCompare(entryDateISO(a)) || b.id - a.id), dirOf = t => t.dir === 'GOT' ? 'GOT' : 'GAVE';
+        const mine = e.type === 'OUT' ? 'GAVE' : 'GOT', mark = e.smart === 'same_as_last' ? hist.find(t => dirOf(t) === mine) : null;
+        const ln = t => `${esc(fmtDateShort(entryDateISO(t)))} • ${dirOf(t) === 'GAVE' ? 'Diya −' : 'Mila +'}₹${fmt(t.amount)}${t === mark ? ' ← isi jitna' : ''}`;
+        out += `<div class="ai-sub" style="margin-top:6px;line-height:1.7"><b>Pichli history</b><br>${hist.slice(0, 3).map(ln).join('<br>')}<br><span style="color:var(--pos)"><b>${esc(fmtDateShort(e.date))} • ${e.type === 'OUT' ? 'Diya −' : 'Mila +'}₹${fmt(e.amount)} (nayi entry)</b></span></div>`;
+      }
+      if (Math.abs(after) < 0.005 && Math.abs(bal) >= 0.005) out += `<div class="ai-sub" style="color:var(--pos)">✓ Hisaab poora barabar ho jayega</div>`;
+      else if (reduces && Math.abs(after) >= 0.005 && (after > 0) === (bal > 0)) out += `<div style="margin-top:6px"><button type="button" class="mn-btn" style="margin-left:0" onclick="aiSetFull(${i})">Pura ₹${fmt(Math.abs(bal))} karein</button></div>`;
+      else if (reduces && (after > 0) !== (bal > 0)) out += `<div class="ai-warn">Ye amount baaki (₹${fmt(Math.abs(bal))}) se zyada hai.</div>`;
+      return out;
+    }
+    function aiHistInfo(e, i) {
+      if (e.party) return '';
+      const ew = new Set(aiWords(e.note)), useCat = e.category && e.category !== 'General';
+      const rel = ledgerTx().filter(t => t.type === e.type && ((useCat && t.category === e.category) || aiWords(t.note).some(x => ew.has(x))))
+        .sort((a, b) => entryDateISO(b).localeCompare(entryDateISO(a)) || b.id - a.id).slice(0, 3);
+      if (!rel.length) return '';
+      const sign = e.type === 'IN' ? 'Jama +' : 'Kharcha −', ln = t => `${esc(fmtDateShort(entryDateISO(t)))} • ${sign}₹${fmt(t.amount)}${t.note ? ' • ' + esc(String(t.note).slice(0, 22)) : ''}`;
+      let out = `<div class="ai-sub" style="margin-top:6px;line-height:1.7"><b>${e.type === 'IN' ? 'Pichli baar kab aaya' : 'Pichli baar kab kharcha'}</b><br>${rel.map(ln).join('<br>')}<br><span style="color:${e.type === 'IN' ? 'var(--pos)' : 'var(--danger)'}"><b>${esc(fmtDateShort(e.date))} • ${sign}₹${fmt(e.amount)} (nayi entry)</b></span></div>`;
+      if (e.type === 'OUT' && useCat && e.date.slice(0, 7) === todayISO().slice(0, 7)) {
+        const cur = monthSpentByCategory()[e.category] || 0;
+        out += `<div class="ai-sub">Is mahine ${esc(e.category)} par ab tak ₹${fmt(cur)} → entry ke baad ₹${fmt(cur + e.amount)}</div>`;
+      }
+      return out;
+    }
+    function aiSetFull(i) {
+      const e = aiPending[i]; if (!e) return;
+      const bal = aiPartyBalBefore(e, i); if (Math.abs(bal) < 0.005) return;
+      e.amount = Math.abs(bal); e.hint = ''; aiEditing = -1; aiDraw();
+    }
+    function aiSmartNorm(o, text, msgs) {
+      const m = o && o.amount_mode;
+      if (m !== 'full' && m !== 'same_as_last') return aiNorm(o, text);
+      const raw = String(o.party || '').trim();
+      if (!raw) { msgs.push('Kiska hisab? Naam batayein, jaise "Ramesh ne apna paisa de diya".'); return null; }
+      const name = aiFixName(raw), g = partyGroups().find(x => x.key === partyKey(name));
+      if (!g) { msgs.push(`"${name}" naam ka koi udhar khata nahi mila. Udhar Khata me naam check karein.`); return null; }
+      let type = o.type === 'IN' ? 'IN' : 'OUT', amount = 0, note = '', hint = '';
+      if (m === 'full') {
+        if (Math.abs(g.bal) < 0.005) { msgs.push(`${g.name} ka koi paisa baaki nahi hai. Hisaab pehle se barabar hai.`); return null; }
+        const want = g.bal > 0 ? 'IN' : 'OUT';
+        if (want !== type) hint = g.bal > 0 ? `${g.name} se aapko ₹${fmt(g.bal)} lena hai, isliye "Mila (+)" likha` : `Aapko ${g.name} ko ₹${fmt(-g.bal)} dena hai, isliye "Diya (−)" likha`;
+        else hint = `${g.name} ka kul baaki: ₹${fmt(Math.abs(g.bal))}`;
+        type = want; amount = Math.abs(g.bal);
+        note = String(o.note || '').trim() || (type === 'IN' ? `${g.name} ne poora baaki chukaya` : `${g.name} ko poora baaki diya`);
+      } else {
+        const dir = type === 'OUT' ? 'GAVE' : 'GOT';
+        const prev = g.list.filter(t => (t.dir === 'GOT' ? 'GOT' : 'GAVE') === dir).sort((a, b) => entryDateISO(b).localeCompare(entryDateISO(a)) || b.id - a.id)[0];
+        if (!prev) { msgs.push(`${g.name} ke khate me pehle ${dir === 'GAVE' ? 'diya hua' : 'mila hua'} koi amount nahi mila.`); return null; }
+        amount = Number(prev.amount);
+        hint = `Pichli baar jaisa: ₹${fmt(amount)} (${fmtDateShort(entryDateISO(prev))})`;
+        note = String(o.note || '').trim() || (dir === 'GAVE' ? `${g.name} ko phir diya (pichli baar jitna)` : `${g.name} se phir mila (pichli baar jitna)`);
+      }
+      const date = isISODate(o.date) && o.date <= todayISO() ? o.date : todayISO();
+      return { type, amount, note: note.slice(0, 200), category: 'Udhar', mode: 'Udhar', date, party: g.name, fixedFrom: '', hint, smart: m };
+    }
     function aiLev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
     function aiFixName(n) {
       n = String(n || '').trim(); if (!n) return n;
@@ -2359,7 +2479,7 @@
           <div class="ai-g2"><select class="modal-input" id="ae-cat" aria-label="Category">${opt(CATS, e.category)}</select><input class="modal-input" id="ae-date" type="date" value="${e.date}" max="${todayISO()}" aria-label="Date"></div>
           <datalist id="ae-parties">${partyGroups().map(g => `<option value="${esc(g.name)}">`).join('')}</datalist>
           <button type="button" class="ns-ok" onclick="aiEditDone()">Theek hai</button></div>`
-        : `<div class="ai-row"><span class="ns-ico"><svg class="ic" aria-hidden="true"><use href="#${iconOf(e)}"/></svg></span><div style="flex:1;min-width:0"><b>${esc(e.note)}</b><div class="ai-sub">${esc(e.category)} • ${esc(e.mode)}${e.party ? ' • ' + esc(e.party) : ''} • ${esc(fmtDateShort(e.date))}${e.learned ? ' • ✦ aapki list se' : ''}</div>${aiWarns(e, i).map(x => `<div class="ai-warn">⚠ ${x}</div>`).join('')}</div><span style="font-weight:800;color:${e.type === 'IN' ? 'var(--pos)' : 'var(--danger)'}">${e.type === 'IN' ? '+' : '-'}₹${fmt(e.amount)}</span><button class="ai-x" onclick="aiEdit(${i})" aria-label="Edit">✎</button><button class="ai-x" onclick="aiDrop(${i})" aria-label="Hatayein">✕</button></div>`).join('');
+        : `<div class="ai-row"><span class="ns-ico"><svg class="ic" aria-hidden="true"><use href="#${iconOf(e)}"/></svg></span><div style="flex:1;min-width:0"><b>${esc(e.note)}</b><div class="ai-sub">${esc(e.category)} • ${esc(e.mode)}${e.party ? ' • ' + esc(e.party) : ''} • ${esc(fmtDateShort(e.date))}${e.learned ? ' • ✦ aapki list se' : ''}</div>${e.hint ? `<div class="ai-sub" style="color:var(--pos)">✦ ${esc(e.hint)}</div>` : ''}${aiPartyInfo(e, i)}${aiHistInfo(e, i)}${aiWarns(e, i).map(x => `<div class="ai-warn">⚠ ${x}</div>`).join('')}</div><span style="font-weight:800;color:${e.type === 'IN' ? 'var(--pos)' : 'var(--danger)'}">${e.type === 'IN' ? '+' : '-'}₹${fmt(e.amount)}</span><button class="ai-x" onclick="aiEdit(${i})" aria-label="Edit">✎</button><button class="ai-x" onclick="aiDrop(${i})" aria-label="Hatayein">✕</button></div>`).join('');
       const fixes = [...new Set(list.filter(e => e.fixedFrom && e.fixedFrom.toLowerCase() !== String(e.party || '').toLowerCase()).map(e => esc(e.fixedFrom) + ' → ' + esc(e.party)))];
       aiPanel(`<div class="ns-card" role="dialog" aria-modal="true" aria-label="Nayi entry">
         <div class="ns-head"><h3>Nayi entry</h3><button class="ai-x ns-close" onclick="aiPanel('')" aria-label="Band karein"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -2377,6 +2497,7 @@
       let d = v('ae-date'); if (!isISODate(d) || d > todayISO()) d = todayISO();
       const party = v('ae-party').trim().slice(0, 40);
       if (party.toLowerCase() !== String(e.party || '').toLowerCase()) e.fixedFrom = '';
+      if (amt !== e.amount) e.hint = '';
       Object.assign(e, { note: v('ae-note').trim().slice(0, 200) || e.note, amount: amt, type: v('ae-type'), category: v('ae-cat'), date: d, party, mode: party ? 'Udhar' : v('ae-mode') });
       aiEditing = -1; aiDraw();
     }
@@ -2432,8 +2553,8 @@ Pick an intent:
 - "budget": user wants to set, change or remove a monthly budget for a category; set budget_category (one of ${BUDGET_CATS.join(', ')}) and budget_amount (number, 0 = remove).
 - "delete_last": user wants to delete or undo the most recent entry.
 If PREVIOUS_CONVERSATION is present, the message may be a follow-up (e.g. "aur pichle mahine?"): answer in that context.
-Entry fields: amount (number), type "IN" (received/jama/salary/sale/money got back) or "OUT" (spent/gave), note, category (Farming, Ration, Rent, Fuel, Mandi, Salary, Health, Education, Transport, Bills, Shopping, Dukaan, General), mode (Cash, Bank, Credit, Udhar), date, party (a person's name when money is given to / taken from a person, e.g. "Ramesh ko 500 diya", "Suresh se 1000 liye" -> mode "Udhar"; else ""). Names often arrive misspelled from voice input: fix the spelling (Rmu->Ramu, Kmlesh->Kamlesh) in BOTH party and note, and if a name is close to one in KNOWN_PARTIES, reuse that exact spelling.
-JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type":"OUT","note":"","category":"General","mode":"Cash","date":"YYYY-MM-DD","party":""}],"answer":"","party":"","budget_category":"","budget_amount":0}` + `\nKNOWN_PARTIES: ${JSON.stringify(partyGroups().map(g => g.name).slice(0, 40))}` + aiHistText() + (ledgerNeeded ? `\nLEDGER: ${JSON.stringify(aiContext())}` : '');
+Entry fields: amount (number), type "IN" (received/jama/salary/sale/money got back) or "OUT" (spent/gave), note, category (Farming, Ration, Rent, Fuel, Mandi, Salary, Health, Education, Transport, Bills, Shopping, Dukaan, General), mode (Cash, Bank, Credit, Udhar), date, party (a person's name when money is given to / taken from a person, e.g. "Ramesh ko 500 diya", "Suresh se 1000 liye" -> mode "Udhar"; else ""). amount_mode: leave "" normally. Use "full" when the user says a person paid back / cleared their whole pending balance WITHOUT a number (e.g. "Ramesh ne apna paisa de diya", "Ramesh ne pura hisab chuka diya"): set amount 0, party, type "IN" if the person paid the user, "OUT" if the user paid the person. Use "same_as_last" when the user says the same amount as an earlier entry of that person (e.g. "Ramesh ne jitna pehle liya tha utna phir liya"): set amount 0, party, type "OUT" if the person took/borrowed from the user (liya/le gaya), "IN" if the person gave/paid (diya/de diya). Never guess these amounts; the app computes them from the party ledger. Names often arrive misspelled from voice input: fix the spelling (Rmu->Ramu, Kmlesh->Kamlesh) in BOTH party and note, and if a name is close to one in KNOWN_PARTIES, reuse that exact spelling.
+JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type":"OUT","note":"","category":"General","mode":"Cash","date":"YYYY-MM-DD","party":"","amount_mode":""}],"answer":"","party":"","budget_category":"","budget_amount":0}` + `\nKNOWN_PARTIES: ${JSON.stringify(partyGroups().map(g => g.name).slice(0, 40))}` + aiHistText() + (ledgerNeeded ? `\nLEDGER: ${JSON.stringify(aiContext())}` : '');
       try {
         const raw = (await aiCall(sys, promptText)).trim().replace(/```json|```/g, "");
         const parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
@@ -2445,9 +2566,11 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
           if (g && g.bal > 0) { aiAnswer(`${g.name} ka ₹${fmt(g.bal)} baaki hai. WhatsApp reminder khul raha hai...`); sendPartyReminder(g.key); }
           else aiAnswer(g ? `${g.name} ka koi paisa baaki nahi hai.` : 'Is naam ki party nahi mili. Udhar Khata me naam check karein.');
         } else {
-          const list = (Array.isArray(parsed.entries) ? parsed.entries : [parsed]).map(e => aiNorm(e, promptText)).filter(Boolean);
+          const msgs = [], list = (Array.isArray(parsed.entries) ? parsed.entries : [parsed]).map(e => aiSmartNorm(e, promptText, msgs)).filter(Boolean);
+          if (!list.length && msgs.length) { aiAnswer(msgs.join('\n')); inputEl.value = ''; return; }
           if (!list.length) throw new Error("No entries");
           aiPreview(list);
+          if (msgs.length) showToast(msgs[0], null, null, 6000);
         }
         inputEl.value = '';
       } catch (err) {
@@ -2495,6 +2618,18 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       if (/budget/i.test(prompt)) return aiAnswer('Budget set karne ke liye Munim AI ka connect hona zaroori hai. Abhi Settings me Mahine ka Budget se set kar sakte hain.');
       if (/(last|aakhri|aakhiri|pichli|latest)\s+entry.*(hata|delete|undo|mita)|(hata|delete|mita)\w*\s+(do\s+)?(last|aakhri|aakhiri|pichli)\s+entry/i.test(prompt)) return aiDeleteAsk();
       const hasNum = /\d/.test(prompt);
+      if (!hasNum) {
+        const nm = prompt.match(/([A-Za-z\u0900-\u097F]{2,})\s+ne\b/i), sm = [];
+        if (nm && /(jitna|jitne|utna|utne)|wahi\s+(amount|paisa)|pichli\s+baar\s+(jitna|jaisa)/i.test(prompt)) {
+          const l = [aiSmartNorm({ amount_mode: 'same_as_last', party: nm[1], type: /liya|liye|le\s*gaya/i.test(prompt) ? 'OUT' : 'IN' }, prompt, sm)].filter(Boolean);
+          if (l.length) return aiPreview(l, true);
+          if (sm.length) return aiAnswer(sm.join('\n'));
+        } else if (nm && /(apna|apne)\s+(paisa|paise|bakaya|baaki)|(pura|poora|puri|poori|pure|saara|sara|sab).*(de\s*diya|chuka|baaki|bakaya|hisab)|hisab\s+(barabar|chuka)/i.test(prompt)) {
+          const l = [aiSmartNorm({ amount_mode: 'full', party: nm[1], type: 'IN' }, prompt, sm)].filter(Boolean);
+          if (l.length) return aiPreview(l, true);
+          if (sm.length) return aiAnswer(sm.join('\n'));
+        }
+      }
       if (isQuestion && !hasNum) return localAsk(prompt);
       const list = [];
       prompt.split(/\s*(?:,|\+|\baur\b|\band\b)\s*/i).forEach(chunk => {
