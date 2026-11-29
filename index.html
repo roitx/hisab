@@ -732,10 +732,62 @@
     .dev-tap { text-align: center; font-size: 0.68rem; color: var(--text-muted); opacity: .6; margin-top: 18px; padding: 14px 8px 6px; user-select: none; -webkit-user-select: none; }
     #dev-row { margin-top: 10px; }
     #dev-row .set-row { margin-bottom: 0; }
+    /* ===== Munim bada chat ===== */
+    .chat-overlay { position: fixed; inset: 0; z-index: 1100; background: var(--bg-dark); display: none; justify-content: center; }
+    .chat-shell { width: 100%; max-width: 820px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg-dark); border-left: 1px solid var(--card-border); border-right: 1px solid var(--card-border); min-width: 0; }
+    .chat-head { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--safe-t)) 12px 10px; border-bottom: 1px solid var(--card-border); background: var(--header-bg); flex-shrink: 0; }
+    .chat-hbtn { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; border: 0; background: var(--chip); color: var(--text-main); font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .chat-hbtn:active { transform: scale(.94); }
+    .chat-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .chat-title b { font-size: 1rem; color: var(--text-main); }
+    .chat-title small { font-size: .72rem; color: var(--text-muted); }
+    .chat-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 6px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .cb { max-width: 88%; width: fit-content; padding: 10px 14px; border-radius: 18px; font-size: .92rem; line-height: 1.55; margin: 8px 0; word-break: break-word; color: var(--text-main); }
+    .cb.u { margin-left: auto; background: var(--text-main); color: var(--on-strong); border-bottom-right-radius: 6px; }
+    .cb.m { background: var(--ai-soft); border: 1px solid #B9A9FF; border-bottom-left-radius: 6px; }
+    .cb.card { max-width: 100%; width: 100%; padding: 0; background: none; border: 0; }
+    .cb.card .ns-card { max-height: none; overflow: visible; border-radius: 20px; border: 1px solid var(--card-border); padding: 14px; animation: none; background: var(--bg-dark); }
+    .cb-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: .66rem; opacity: .65; }
+    .cb.u .cb-meta { justify-content: flex-end; }
+    .cb-spk { background: none; border: 0; padding: 0 2px; cursor: pointer; font-size: .8rem; }
+    .cb.typing { display: flex; gap: 5px; padding: 14px 16px; }
+    .cb.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: cbDot 1.2s infinite ease-in-out; }
+    .cb.typing span:nth-child(2) { animation-delay: .15s; } .cb.typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes cbDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    .chat-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 12px; scrollbar-width: none; flex-shrink: 0; }
+    .chat-chips::-webkit-scrollbar { display: none; }
+    .chat-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px calc(10px + var(--safe-b)); border-top: 1px solid var(--card-border); background: var(--header-bg); flex-shrink: 0; }
+    .chat-input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--card-border); border-radius: 24px; padding: 12px 16px; font-size: 16px; color: var(--text-main); outline: none; }
+    .chat-input:focus { border-color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { .cb.typing span { animation: none; opacity: .6; } }
+    @media (max-width: 420px) { .chat-bar .btn-action { padding: 12px 12px; } .cb { max-width: 94%; } }
+    /* ===== Munim chat: behtar buttons, back, full screen ===== */
+    .chat-hbtn { transition: background .15s, transform .15s, color .15s; }
+    .chat-hbtn:hover { background: var(--chip-hover, var(--chip)); }
+    .chat-hbtn .ic { width: 22px; height: 22px; margin: 0; vertical-align: middle; }
+    .chat-hbtn.back { width: auto; padding: 0 16px 0 8px; gap: 2px; font-size: .88rem; font-weight: 700; }
+    .chat-hbtn.back .ic { width: 24px; height: 24px; }
+    .chat-hbtn.on { background: var(--accent); color: #fff; }
+    .chat-hbtn:focus-visible, .chat-send:focus-visible, .chat-bar .mic-btn:focus-visible, .mn-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .chat-shell { transition: max-width .2s ease; }
+    .chat-shell.chat-full { max-width: none; border-left: 0; border-right: 0; }
+    .chat-overlay:fullscreen { background: var(--bg-dark); }
+    .chat-chips { padding: 8px 12px; gap: 8px; }
+    .chat-chips .mn-chip, .cb-sug .mn-chip { font-family: inherit; font-size: .82rem; font-weight: 600; min-height: 38px; padding: 8px 15px; border-radius: 999px; transition: transform .12s, background .15s; }
+    .chat-chips .mn-chip:hover, .cb-sug .mn-chip:hover { background: rgba(139,92,246,.2); }
+    .chat-chips .mn-chip:active, .cb-sug .mn-chip:active { transform: scale(.95); }
+    .cb-sug { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .cb-sug .mn-chip { white-space: normal; text-align: left; }
+    .chat-bar { gap: 8px; }
+    .chat-bar .mic-btn { width: 44px; height: 44px; border-radius: 50%; padding: 0; }
+    .chat-bar .mic-btn .ic { width: 20px; height: 20px; }
+    .chat-send { width: 46px; height: 46px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .chat-send .ic { width: 20px; height: 20px; margin: 0; }
+    @media (min-width: 900px) { .chat-shell.chat-full .cb { max-width: 70%; } .chat-shell.chat-full .cb.card { max-width: 100%; } }
   </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19C5.5 19 2 12 2 12a18 18 0 0 1 5.06-5.94M9.9 4.24A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 5H3z"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-tractor" viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18" cy="18" r="2"/><path d="M3 12V5h7l1.5 7H3"/><path d="M11 12h8a2 2 0 0 1 2 2v2M18 16V8h-4"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><path d="M7 7h.01"/></symbol><symbol id="i-down2" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-translate" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19C5.5 19 2 12 2 12a18 18 0 0 1 5.06-5.94M9.9 4.24A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 5H3z"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-tractor" viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18" cy="18" r="2"/><path d="M3 12V5h7l1.5 7H3"/><path d="M11 12h8a2 2 0 0 1 2 2v2M18 16V8h-4"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><path d="M7 7h.01"/></symbol><symbol id="i-down2" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-translate" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol></defs></svg>
 
   <!-- We have moved notification (7 sec baad apne aap hat jata hai) -->
   <div class="move-toast" id="move-toast" role="status" aria-live="polite">
@@ -874,6 +926,7 @@
     </div>
 
     <!-- Smart insights -->
+    <div class="insight-card" id="today-card" style="display:none;"></div>
     <div class="munim-card" id="munim-card"></div>
     <div class="insight-card" id="insight-card"></div>
 
@@ -963,6 +1016,7 @@
   <nav class="bottom-nav" id="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn" onclick="navHome()" aria-label="Home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></button>
     <button class="nav-btn" onclick="openPartyModal()" aria-label="Udhar Khata"><svg class="ic" aria-hidden="true"><use href="#i-ledger"/></svg><span>Udhar</span></button>
+    <button class="nav-btn" onclick="openChat()" aria-label="Munim chat"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Munim</span></button>
     <button class="nav-btn" onclick="openReport()" aria-label="Report"><svg class="ic" aria-hidden="true"><use href="#i-bar"/></svg><span>Report</span></button>
     <button class="nav-btn" onclick="openModal('settings-modal')" aria-label="Settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button>
   </nav>
@@ -1024,6 +1078,16 @@
         <option value="Credit">Credit Card</option>
         <option value="Udhar">Udhar Khata</option>
       </select>
+
+      <label style="font-size:0.75rem; color:var(--text-muted);">Bill / saboot ki photo (optional)</label>
+      <div id="edit-photo-wrap" style="margin:6px 0 4px;">
+        <img id="edit-photo-img" alt="Bill ki photo" style="display:none; max-width:100%; max-height:200px; border-radius:10px; border:1px solid var(--card-border); margin-bottom:8px; cursor:zoom-in;" onclick="viewPhoto(this.src)">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-action" style="box-shadow:none;" onclick="document.getElementById('edit-photo-input').click()"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg> <span id="edit-photo-lbl">Photo jodein</span></button>
+          <button type="button" class="btn-action" id="edit-photo-del" style="display:none; background:var(--danger); box-shadow:none;" onclick="editPhotoClear()">Photo hatayein</button>
+        </div>
+        <input type="file" id="edit-photo-input" accept="image/*" hidden onchange="editPhotoPicked(this)">
+      </div>
 
       <div style="display:flex; justify-content:space-between; gap:10px; margin-top:14px;">
         <button class="btn-action" style="background:var(--danger); box-shadow:none;" onclick="deleteCurrentEntry()">Delete</button>
@@ -1090,6 +1154,26 @@
       <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;">Category ke hisaab se mahine ka limit lagayein. Limit paar hone par warning milegi. Khali chhodne par budget nahi lagega.</p>
       <div id="budget-fields"></div>
       <button class="btn-action" style="width:100%; margin-top:6px; background:var(--primary); color:black; font-weight:800;" onclick="saveBudgets()">Save Budget</button>
+    </div>
+  </div>
+
+  <!-- Munim bada chat -->
+  <div class="chat-overlay" id="chat-overlay" role="dialog" aria-modal="true" aria-label="Munim chat">
+    <div class="chat-shell">
+      <div class="chat-head">
+        <button type="button" class="chat-hbtn back" onclick="closeChat()" aria-label="Wapas jaayein" title="Wapas"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span>Wapas</span></button>
+        <div class="chat-title"><b>✦ Munim AI</b><small id="chat-sub">Aapka khata sahayak</small></div>
+        <button type="button" class="chat-hbtn" id="chat-fs" onclick="chatToggleFull()" aria-label="Full screen" title="Full screen"><svg class="ic" id="chat-fs-ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
+        <button type="button" class="chat-hbtn" onclick="chatClear()" aria-label="Chat saaf karein" title="Chat saaf karein"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="chat-body" id="chat-body" aria-live="polite"></div>
+      <div class="chat-chips" id="chat-chips"></div>
+      <div class="chat-bar">
+        <button type="button" class="mic-btn" onclick="document.getElementById('bill-input').click()" aria-label="Bill ki photo kheenchein"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>
+        <button type="button" class="mic-btn" id="chat-mic" onclick="toggleVoiceRecording()" aria-label="Bolkar likhein"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <input type="text" id="chat-input" class="chat-input" placeholder="Munim se poochiye ya entry likhiye…" autocomplete="off" enterkeyhint="send" aria-label="Munim ko message">
+        <button type="button" class="btn-action chat-send" id="chat-send" onclick="chatSendInput()" aria-label="Bhejein" title="Bhejein"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
+      </div>
     </div>
   </div>
 
@@ -1215,9 +1299,9 @@
         <h4><i>2</i>Hum kaun sa data lete hain</h4>
         <ul>
           <li><b>Account:</b> aapka mobile number, PIN (4 ya 6 digit, sirf hash ke roop me), aur security question ka jawab (ye bhi hash me).</li>
-          <li><b>Khata data:</b> aapki entries (amount, note, category, Cash/Bank/Udhar, tarikh), udhar wali parties ke naam aur balance, aur aapke budget.</li>
+          <li><b>Khata data:</b> aapki entries (amount, note, category, Cash/Bank/Udhar, tarikh), udhar wali parties ke naam aur balance, aur aapke budget. Agar aap jodein to bill/saboot ki chhoti photo bhi entry ke saath cloud me save hoti hai.</li>
           <li><b>AI Munim:</b> jo text aap likhte ya bolte hain, bill ki photo, aur sawal poochne par aapke khate ka chhota saaransh (is period ka jama-kharcha, pichle 6 mahine ka mahine-wise total, category-wise kharcha, sabse bade kharche, party balance, haal ki kuch entries aur isi session ke pichle 3 sawal-jawab).</li>
-          <li><b>Aapki pasand:</b> theme, rang, bhasha, balance chhupana, har-mahine ki entries ki list. Ye sirf aapke phone me rehti hain.</li>
+          <li><b>Aapki pasand:</b> theme, rang, bhasha, balance chhupana, har-mahine ki entries ki list aur Munim chat ki pichli baatein. Ye sirf aapke phone me rehti hain (Munim chat me "Chat saaf karein" dabane par chat hat jati hai).</li>
         </ul>
         <div class="legal-note"><b>Hum ye nahi lete:</b> aapki location, contacts, SMS, bank ka login ya card number, aur advertising ID.</div>
         <h4><i>3</i>Data kahan save hota hai</h4>
@@ -1356,7 +1440,7 @@
           <tr><td><code>ah_autologout</code>, <code>ah_last_backup_*</code>, <code>ah_backup_nag_*</code></td><td>Auto-logout ka samay aur backup yaad dilane ki tarikh</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_fail_*</code>, <code>ah_lock_*</code></td><td>Galat PIN ginti aur 60 second ka lock</td><td>Chhota samay</td></tr>
           <tr><td><code>ah_tx_*</code>, <code>ah_pend_*</code></td><td>Khata ki copy aur jo entries sync hona baaki hain</td><td>Jab tak browser data clear na ho</td></tr>
-          <tr><td><code>ah_budgets_*</code>, <code>ah_recurring_*</code></td><td>Budget aur har-mahine ki entries</td><td>Jab tak browser data clear na ho</td></tr>
+          <tr><td><code>ah_budgets_*</code>, <code>ah_recurring_*</code>, <code>ah_chat_*</code></td><td>Budget, har-mahine ki entries aur Munim chat ki yaaddasht</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_theme_*</code>, <code>ah_app_lang</code>, <code>ah_period</code>, <code>ah_hide_balance</code></td><td>Theme, rang, bhasha, period aur balance chhupana</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_cookies_accepted</code>, <code>moveNoticeSeen</code>, <code>welcomeGreetSeen</code></td><td>Ye notice, naye domain ka sandesh aur welcome greeting dobara na dikhana</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td>Firebase (IndexedDB)</td><td>Cloud khata ki offline copy</td><td>Jab tak browser data clear na ho</td></tr>
@@ -1637,6 +1721,7 @@
     }
 
     function showLoginUI() {
+      try { aiPending = []; if (chatOpen) closeChat(); aiHist = []; chatMsgs = []; } catch (e) {}
       gid('login-screen').style.display = 'flex';
       gid('bottom-nav').style.display = 'none';
       authMode = 'login';
@@ -1889,7 +1974,7 @@
       }
     }
     function wipeLocalAccount(user) {
-      ['ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_']
+      ['ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_', 'ah_chat_']
         .forEach(k => LS.removeItem(k + user));
       LS.removeItem('ah_user_phone');
       if (LS.getItem('ah_last_phone') === user) LS.removeItem('ah_last_phone');
@@ -1948,7 +2033,9 @@
       try { const a = JSON.parse(LS.getItem('ah_tx_' + currentUser) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function txCacheWrite() {
-      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(transactions)); } catch (e) {}
+      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(transactions)); return; } catch (e) {}
+      // jagah kam pad gayi: photo hatakar baaki khata to save kar lo (photo cloud me rehti hai)
+      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(transactions.map(t => { if (!t.photo) return t; const c = Object.assign({}, t); delete c.photo; return c; }))); } catch (e) {}
     }
     function pendRead(user) {
       try { const a = JSON.parse(LS.getItem('ah_pend_' + user) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
@@ -2045,8 +2132,9 @@
     }
 
     /* ---------- Toast (undo / warnings) ---------- */
-    let appToastTimer = null;
-    function showToast(msg, actionLabel, action, ms) {
+    let appToastTimer = null, appToastDismiss = null;
+    function showToast(msg, actionLabel, action, ms, onDismiss) {
+      appToastDismiss = onDismiss || null;
       const el = document.getElementById('app-toast');
       if (!el) return;
       el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';   // swipe ke baad ki styles saaf
@@ -2098,6 +2186,7 @@
         const w = el.offsetWidth || 300, away = Math.abs(dx) > w * 0.3 || dy > 50;
         el.style.transition = 'transform .2s ease, opacity .2s ease';
         if (away && ev && ev.type !== 'pointercancel') {
+          if (appToastDismiss) { const f = appToastDismiss; appToastDismiss = null; try { f(); } catch (er) {} }
           const horiz = Math.abs(dx) >= dy;
           el.style.transform = horiz ? `translate(calc(-50% + ${(dx > 0 ? 1 : -1) * window.innerWidth}px), 0)` : 'translate(-50%, 160px)';
           el.style.opacity = '0';
@@ -2195,7 +2284,57 @@
       render();
     }
 
+    /* ---------- Bill / saboot ki photo (chhoti compress hoke entry ke saath save hoti hai) ---------- */
+    let editPhoto = '';
+    function photoFromCanvas(src) {
+      const sc = Math.min(1, 720 / Math.max(src.width, src.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(src.width * sc)); c.height = Math.max(1, Math.round(src.height * sc));
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.55);
+    }
+    function photoFromFile(f) {
+      return new Promise((res, rej) => {
+        const img = new Image(), url = URL.createObjectURL(f);
+        img.onload = () => { try { res(photoFromCanvas(img)); } catch (e) { rej(e); } URL.revokeObjectURL(url); };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('photo')); };
+        img.src = url;
+      });
+    }
+    function editPhotoShow() {
+      const im = document.getElementById('edit-photo-img'), del = document.getElementById('edit-photo-del'), lb = document.getElementById('edit-photo-lbl');
+      if (!im) return;
+      if (editPhoto) { im.src = editPhoto; im.style.display = 'block'; del.style.display = 'inline-flex'; lb.textContent = 'Photo badlein'; }
+      else { im.removeAttribute('src'); im.style.display = 'none'; del.style.display = 'none'; lb.textContent = 'Photo jodein'; }
+    }
+    async function editPhotoPicked(inp) {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      try { editPhoto = await photoFromFile(f); editPhotoShow(); } catch (e) { showToast('Photo khul nahi paayi. Dobara try karein.'); }
+    }
+    function editPhotoClear() { editPhoto = ''; editPhotoShow(); }
+    function viewPhoto(src) {
+      if (!src) return;
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;';
+      o.innerHTML = '<img alt="Bill" style="max-width:100%;max-height:100%;border-radius:10px;">';
+      o.firstChild.src = src;
+      o.onclick = () => o.remove();
+      document.body.appendChild(o);
+    }
+    function viewEntryPhoto(id) { const t = transactions.find(x => Number(x.id) === Number(id)); if (t && t.photo) viewPhoto(t.photo); }
+
+    /* ---------- Double entry se bachav ---------- */
+    function dupEntry(e) {
+      const nw = new Set(aiWords(e.note)), nn = String(e.note || '').trim().toLowerCase();
+      return transactions.find(t => Number(t.id) !== Number(e.id) && Number(t.amount) === Number(e.amount) && t.type === e.type && entryDateISO(t) === e.date &&
+        (e.party ? (t.kind === 'party' && partyKey(t.party) === partyKey(e.party)) : (t.kind !== 'party' && (String(t.note || '').trim().toLowerCase() === nn || aiWords(t.note).some(x => nw.has(x))))));
+    }
+    function dupAsk(e) {
+      const d = dupEntry(e); if (!d) return true;
+      return confirm(`Aisi hi entry pehle se hai:\n${String(d.note || d.party || '').slice(0, 40)} • ₹${fmt(d.amount)} • ${fmtDateShort(entryDateISO(d))}\n\nPhir bhi nayi entry save karein?`);
+    }
+
     function openManualModal(type) {
+      editPhoto = ''; editPhotoShow();
       document.getElementById('edit-id').value = '';
       document.getElementById('edit-amount').value = '';
       document.getElementById('edit-note').value = '';
@@ -2211,6 +2350,7 @@
       const entry = transactions.find(t => t.id === id);
       if (!entry) return;
 
+      editPhoto = entry.photo || ''; editPhotoShow();
       document.getElementById('edit-id').value = entry.id;
       document.getElementById('edit-amount').value = entry.amount;
       document.getElementById('edit-note').value = entry.note;
@@ -2242,6 +2382,8 @@
         id: entryId, amount, note, category, type, mode, date,
         timestamp: (!dateChanged && existing.timestamp) ? existing.timestamp : stampFor(date)
       };
+      if (editPhoto) entry.photo = editPhoto;
+      if (!existing && !dupAsk(entry)) return;
 
       txSave(entry);
       closeModal('edit-modal');
@@ -2269,8 +2411,10 @@
       recognition = new SpeechRecognition();
       recognition.lang = 'hi-IN';
       recognition.onresult = (e) => {
-        document.getElementById('ai-input-text').value = e.results[0][0].transcript;
+        const txt = e.results[0][0].transcript;
         stopRecording();
+        if (chatOpen) { chatSend(txt); return; }
+        document.getElementById('ai-input-text').value = txt;
         processGroqAI();
       };
       recognition.onend = stopRecording;
@@ -2283,18 +2427,19 @@
       try {
         recognition.start();
         isRecording = true;
-        document.getElementById('mic-btn').classList.add('recording');
+        document.querySelectorAll('#mic-btn,#chat-mic').forEach(b => b.classList.add('recording'));
       } catch (e) { stopRecording(); }
     }
     function stopRecording() {
       isRecording = false;
-      document.getElementById('mic-btn').classList.remove('recording');
+      document.querySelectorAll('#mic-btn,#chat-mic').forEach(b => b.classList.remove('recording'));
     }
 
     /* ================= AI MUNIM: smart add + ask + remind ================= */
     let aiPending = [], aiErr = '', aiLast = '', aiEditing = -1, aiOffline = false, aiSaid = '';
     const AI_CAT_MAP = [[/khad|beej|seed|spray|fertili|kisan|khet/i,'Farming'],[/petrol|diesel|fuel|gas/i,'Fuel'],[/ration|atta|dal|chawal|sabzi|doodh/i,'Ration'],[/kiraya|kiraye|rent/i,'Rent'],[/dawa|doctor|hospital|medicine/i,'Health'],[/fees|school|college|book/i,'Education'],[/bijli|bill|recharge|wifi/i,'Bills'],[/bus|auto|train|ticket|cab/i,'Transport'],[/mandi|fasal|crop/i,'Mandi'],[/salary|tankhwah|vetan/i,'Salary']];
     function aiPanel(html, sheet) {
+      if (chatOpen) return chatPanel(html, sheet);
       const el = document.getElementById('ai-panel'); if (!el) return;
       const sh = !!(html && sheet);
       el.className = sh ? 'as-sheet' : ''; el.innerHTML = html || '';
@@ -2319,6 +2464,16 @@
       ledgerTx().forEach(t => { if (t.type !== 'OUT') return; const d = entryDateISO(t); if (d < r[0] || d > r[1]) return; const c = t.category || 'General'; o[c] = (o[c] || 0) + (Number(t.amount) || 0); });
       return o;
     }
+    let aiCurPrompt = '', aiLastQ = '';
+    function aiMentionedParties() {
+      const q = String(aiCurPrompt || '').toLowerCase(); if (!q) return {};
+      const out = {};
+      partyGroups().forEach(g => {
+        if (!q.includes(g.key)) return;
+        out[g.name] = { balance_positive_means_they_owe_user: g.bal, entries: g.list.slice().sort((a, b) => entryDateISO(b).localeCompare(entryDateISO(a)) || b.id - a.id).slice(0, 10).map(t => ({ d: entryDateISO(t), dir: t.dir === 'GOT' ? 'user_received' : 'user_gave', amt: t.amount, note: String(t.note || '').slice(0, 30) })) };
+      });
+      return out;
+    }
     function aiContextExtra() {
       const all = ledgerTx(), trend = [];
       for (let b = 5; b >= 0; b--) {
@@ -2330,14 +2485,14 @@
         .sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)).slice(0, 5)
         .map(x => ({ d: entryDateISO(x), amt: x.amount, note: String(x.note || '').slice(0, 40), cat: x.category }));
       const bal = {}; all.forEach(x => { const m = x.mode || 'Cash'; bal[m] = (bal[m] || 0) + (x.type === 'IN' ? 1 : -1) * (Number(x.amount) || 0); });
-      return { monthly_trend_last_6: trend, last_month_spend_by_category: aiCatTotals(aiMonthRange(1)), biggest_expenses_this_month: top, net_by_payment_mode_all_time: bal, total_entries: all.length };
+      return { monthly_trend_last_6: trend, last_month_spend_by_category: aiCatTotals(aiMonthRange(1)), biggest_expenses_this_month: top, net_by_payment_mode_all_time: bal, total_entries: all.length, mentioned_party_history: aiMentionedParties() };
     }
 
     /* ---------- Munim yaaddasht: pichle 3 sawal-jawab (10 minute, sirf is session me) ---------- */
     let aiHist = [], aiAct = null;
-    function aiHistFresh() { const now = Date.now(); aiHist = aiHist.filter(h => now - h.t < 10 * 60000); return aiHist; }
+    function aiHistFresh() { const now = Date.now(), ttl = chatOpen ? 864e5 : 10 * 60000; aiHist = aiHist.filter(h => now - h.t < ttl); return aiHist; }
     function aiHistText() { const h = aiHistFresh(); return h.length ? '\nPREVIOUS_CONVERSATION (new message may be a follow-up): ' + JSON.stringify(h.map(x => ({ q: x.q, a: x.a }))) : ''; }
-    function aiRemember(q, a) { aiHist.push({ q: String(q).slice(0, 200), a: String(a).slice(0, 400), t: Date.now() }); aiHist = aiHist.slice(-3); }
+    function aiRemember(q, a) { q = String(q).slice(0, 200); aiHist = aiHist.filter(h => h.q !== q); aiHist.push({ q, a: String(a).slice(0, 400), t: Date.now() }); aiHist = aiHist.slice(chatOpen ? -6 : -3); }
 
     /* ---------- Munim se budget set karna / last entry hatana (pehle poochta hai) ---------- */
     function aiBudgetAsk(p) {
@@ -2363,12 +2518,13 @@
         LS.setItem('ah_budgets_' + currentUser, JSON.stringify(budgets));
         if (db && currentUser) db.collection('users').doc(currentUser).set({ budgets: budgets }, { mergeFields: ['budgets'] }).catch(() => {});
         try { renderBudgets(); } catch (e) {}
-        showToast(a.amt > 0 ? `${a.cat} ka budget ₹${fmt(a.amt)} set ho gaya` : `${a.cat} ka budget hat gaya`);
+        { const m = a.amt > 0 ? `${a.cat} ka budget ₹${fmt(a.amt)} set ho gaya` : `${a.cat} ka budget hat gaya`; showToast(m); if (chatOpen) chatBot('✓ ' + m); }
       } else if (a.t === 'del') {
         const e = transactions.find(t => Number(t.id) === a.id);
         if (!e) return;
         txRemove(a.id);
         showToast('Entry hat gayi', 'Undo ↩', () => txSave(e), 6000);
+        if (chatOpen) chatBot('✓ Entry hat gayi.');
       }
     }
     function aiNorm(o, fallbackNote) {
@@ -2479,10 +2635,10 @@
           <div class="ai-g2"><select class="modal-input" id="ae-cat" aria-label="Category">${opt(CATS, e.category)}</select><input class="modal-input" id="ae-date" type="date" value="${e.date}" max="${todayISO()}" aria-label="Date"></div>
           <datalist id="ae-parties">${partyGroups().map(g => `<option value="${esc(g.name)}">`).join('')}</datalist>
           <button type="button" class="ns-ok" onclick="aiEditDone()">Theek hai</button></div>`
-        : `<div class="ai-row"><span class="ns-ico"><svg class="ic" aria-hidden="true"><use href="#${iconOf(e)}"/></svg></span><div style="flex:1;min-width:0"><b>${esc(e.note)}</b><div class="ai-sub">${esc(e.category)} • ${esc(e.mode)}${e.party ? ' • ' + esc(e.party) : ''} • ${esc(fmtDateShort(e.date))}${e.learned ? ' • ✦ aapki list se' : ''}</div>${e.hint ? `<div class="ai-sub" style="color:var(--pos)">✦ ${esc(e.hint)}</div>` : ''}${aiPartyInfo(e, i)}${aiHistInfo(e, i)}${aiWarns(e, i).map(x => `<div class="ai-warn">⚠ ${x}</div>`).join('')}</div><span style="font-weight:800;color:${e.type === 'IN' ? 'var(--pos)' : 'var(--danger)'}">${e.type === 'IN' ? '+' : '-'}₹${fmt(e.amount)}</span><button class="ai-x" onclick="aiEdit(${i})" aria-label="Edit">✎</button><button class="ai-x" onclick="aiDrop(${i})" aria-label="Hatayein">✕</button></div>`).join('');
+        : `<div class="ai-row"><span class="ns-ico"><svg class="ic" aria-hidden="true"><use href="#${iconOf(e)}"/></svg></span><div style="flex:1;min-width:0"><b>${esc(e.note)}</b><div class="ai-sub">${esc(e.category)} • ${esc(e.mode)}${e.party ? ' • ' + esc(e.party) : ''} • ${esc(fmtDateShort(e.date))}${e.learned ? ' • ✦ aapki list se' : ''}${e.photo ? ' • 📷 bill photo judegi' : ''}</div>${e.hint ? `<div class="ai-sub" style="color:var(--pos)">✦ ${esc(e.hint)}</div>` : ''}${aiPartyInfo(e, i)}${aiHistInfo(e, i)}${aiWarns(e, i).map(x => `<div class="ai-warn">⚠ ${x}</div>`).join('')}</div><span style="font-weight:800;color:${e.type === 'IN' ? 'var(--pos)' : 'var(--danger)'}">${e.type === 'IN' ? '+' : '-'}₹${fmt(e.amount)}</span><button class="ai-x" onclick="aiEdit(${i})" aria-label="Edit">✎</button><button class="ai-x" onclick="aiDrop(${i})" aria-label="Hatayein">✕</button></div>`).join('');
       const fixes = [...new Set(list.filter(e => e.fixedFrom && e.fixedFrom.toLowerCase() !== String(e.party || '').toLowerCase()).map(e => esc(e.fixedFrom) + ' → ' + esc(e.party)))];
       aiPanel(`<div class="ns-card" role="dialog" aria-modal="true" aria-label="Nayi entry">
-        <div class="ns-head"><h3>Nayi entry</h3><button class="ai-x ns-close" onclick="aiPanel('')" aria-label="Band karein"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="ns-head"><h3>Nayi entry</h3><span style="display:flex;gap:6px;align-items:center">${chatOpen ? '' : '<button class="ai-x ns-close" onclick="openChat()" aria-label="Bade screen par kholein" title="Bada screen">⤢</button>'}<button class="ai-x ns-close" onclick="aiPanel('')" aria-label="Band karein"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
         <div class="ns-say">${aiSaid ? `<div class="ns-said">${esc(aiSaid)}</div>` : ''}<div class="ai-tag">✦ Munim ne ${list.length} entry samjhi${aiOffline ? ' (offline: ' + esc(aiErr.slice(0, 90)) + ')' : ''}</div></div>
         ${fixes.length ? `<div class="ns-fix">✓ Naam sudhara gaya: ${fixes.join(', ')} (aapki list se)</div>` : ''}
         ${rows}
@@ -2506,12 +2662,31 @@
       if (aiEditing >= 0) { aiEditDone(); if (aiEditing >= 0) return; }
       const list = aiPending.slice(); aiPending = []; aiPanel('');
       const ids = [];
-      for (const e of list) { ids.push(createAndSaveEntry(e.type, e.amount, e.note, e.category, e.mode, e.date, e.party)); await new Promise(r => setTimeout(r, 4)); }
+      for (const e of list) { ids.push(createAndSaveEntry(e.type, e.amount, e.note, e.category, e.mode, e.date, e.party, e.photo)); await new Promise(r => setTimeout(r, 4)); }
       showToast(`${list.length} entry save ho gayi`, 'Undo ↩', () => ids.forEach(id => txRemove(id)), 7000);
+      if (chatOpen) { const sm = list.map(e => (e.type === 'IN' ? '+' : '−') + '₹' + fmt(e.amount) + ' ' + String(e.note || '').slice(0, 24) + (e.party ? ' (' + e.party + ')' : '')).join(', '); chatBot(`✓ ${list.length} entry save ho gayi: ${sm}`); aiRemember(aiSaid || 'entry likhi', 'Entry save hui: ' + sm); }
+    }
+    const AI_DEF_SUG = ['Is mahine ka hisab batao', 'Kisse paisa lena hai?', 'Aaj ka kharcha likhna hai'];
+    function aiIsGreet(t) {
+      t = String(t || '').trim();
+      return t.length > 0 && t.length < 40 && /^(hi+|hello+|helo+|hey+|hlo|namaste|namaskar|pranam|ram\s*ram|jai\s+\w+|salaam|salam|sat\s*sri\s*akal|good\s*(morning|afternoon|evening|night)|gm|kaise\s+ho|kya\s+haal|sup|thanks?|thank\s*you|shukriya|dhanyavaad|dhanyawad|नमस्ते|नमस्कार|राम\s*राम|हेलो|हाय|कैसे\s+हो|धन्यवाद)\b/i.test(t);
+    }
+    function aiGreetLocal() {
+      const h = new Date().getHours(), w = h < 12 ? 'Subah' : h < 17 ? 'Dopahar' : h < 21 ? 'Shaam' : 'Raat';
+      return `Namaste! Shubh ${w.toLowerCase()}. Main Munim hoon, aapka khata sahayak. Aaj kya karein?`;
+    }
+    function aiGreet(text, sug) {
+      text = String(text || '').trim() || aiGreetLocal();
+      const list = (Array.isArray(sug) ? sug : []).map(x => String(x || '').trim().slice(0, 48)).filter(Boolean).slice(0, 4);
+      const use = list.length ? list : AI_DEF_SUG;
+      aiLast = text;
+      if (chatOpen) { chatBot(text); chatSuggest(use); return; }
+      aiPanel(`<div class="ai-tag">✦ Munim</div><div class="ai-ans">${esc(text).replace(/\n/g, '<br>')}</div><div class="mn-chips" style="flex-wrap:wrap">${use.map(c => `<span class="mn-chip" data-q="${esc(c)}" onclick="askMunim(this.dataset.q)">${esc(c)}</span>`).join('')}</div><div class="ai-actions"><button class="ai-ghost" onclick="chatFromAnswer()">⤢ Bada screen</button><button class="ai-ghost" onclick="aiPanel('')">Band karein</button></div>`);
     }
     function aiAnswer(text) {
       aiLast = text;
-      aiPanel(`<div class="ai-tag">✦ Munim</div><div class="ai-ans">${esc(text).replace(/\n/g, '<br>')}</div><div class="ai-actions"><button class="btn-action" onclick="aiSpeak()">🔊 Suniye</button><button class="ai-ghost" onclick="aiPanel('')">Band karein</button></div>`);
+      if (chatOpen) { chatBot(text); return; }
+      aiPanel(`<div class="ai-tag">✦ Munim</div><div class="ai-ans">${esc(text).replace(/\n/g, '<br>')}</div><div class="ai-actions"><button class="btn-action" onclick="aiSpeak()">🔊 Suniye</button><button class="ai-ghost" onclick="chatFromAnswer()">⤢ Bada screen</button><button class="ai-ghost" onclick="aiPanel('')">Band karein</button></div>`);
     }
     function aiSpeak() {
       if (!('speechSynthesis' in window)) return alert('Is browser me awaaz support nahi hai.');
@@ -2542,9 +2717,11 @@
       const inputEl = document.getElementById('ai-input-text');
       const promptText = aiHindiNums(inputEl.value.trim());
       if (!promptText) return;
+      aiCurPrompt = promptText; aiLastQ = promptText;
       toggleLoading(true);
       const isQuestion = /\?|kitna|kitne|kitni|kisse|kisko|kaun|batao|bata do|hisab|summary|kyun|kyu|kaise|compare|total|how|what|which|why|report/i.test(promptText);
-      const ledgerNeeded = isQuestion || (aiHistFresh().length > 0 && !/\d/.test(promptText) && promptText.length < 70);
+      const isGreet = aiIsGreet(promptText);
+      const ledgerNeeded = isGreet || isQuestion || Object.keys(aiMentionedParties()).length > 0 || (aiHistFresh().length > 0 && !/\d/.test(promptText) && promptText.length < 70);
       const sys = `You are "Munim", the AI assistant inside an Indian khata/ledger app. Today is ${todayISO()}. Reply with ONLY one JSON object, no markdown.
 Pick an intent:
 - "add": user states one or MORE transactions. Put each in entries[]. Resolve kal/parso/weekday/dates to YYYY-MM-DD.
@@ -2552,13 +2729,15 @@ Pick an intent:
 - "remind": user wants to remind a person about pending money; set party.
 - "budget": user wants to set, change or remove a monthly budget for a category; set budget_category (one of ${BUDGET_CATS.join(', ')}) and budget_amount (number, 0 = remove).
 - "delete_last": user wants to delete or undo the most recent entry.
-If PREVIOUS_CONVERSATION is present, the message may be a follow-up (e.g. "aur pichle mahine?"): answer in that context.
+- "greet": user only greets or makes small talk (hi, hello, namaste, ram ram, good morning, kaise ho, thanks, who are you). Put a short warm greeting in "answer" (max 2 lines, user's own language, default Hinglish; current hour is ${new Date().getHours()}, so wish subah/dopahar/shaam/raat accordingly; say you are Munim). Put 3 or 4 short tappable suggestions in "suggestions", each under 40 characters, written as something the user would say, chosen from LEDGER (e.g. pending udhar, this month's kharcha, budget, add an entry). Use numbers only if they come from LEDGER.
+For questions about one person (kitna baaki, kab diya/liya), use LEDGER.mentioned_party_history. If PREVIOUS_CONVERSATION is present, the message may be a follow-up (e.g. "aur pichle mahine?"): answer in that context.
 Entry fields: amount (number), type "IN" (received/jama/salary/sale/money got back) or "OUT" (spent/gave), note, category (Farming, Ration, Rent, Fuel, Mandi, Salary, Health, Education, Transport, Bills, Shopping, Dukaan, General), mode (Cash, Bank, Credit, Udhar), date, party (a person's name when money is given to / taken from a person, e.g. "Ramesh ko 500 diya", "Suresh se 1000 liye" -> mode "Udhar"; else ""). amount_mode: leave "" normally. Use "full" when the user says a person paid back / cleared their whole pending balance WITHOUT a number (e.g. "Ramesh ne apna paisa de diya", "Ramesh ne pura hisab chuka diya"): set amount 0, party, type "IN" if the person paid the user, "OUT" if the user paid the person. Use "same_as_last" when the user says the same amount as an earlier entry of that person (e.g. "Ramesh ne jitna pehle liya tha utna phir liya"): set amount 0, party, type "OUT" if the person took/borrowed from the user (liya/le gaya), "IN" if the person gave/paid (diya/de diya). Never guess these amounts; the app computes them from the party ledger. Names often arrive misspelled from voice input: fix the spelling (Rmu->Ramu, Kmlesh->Kamlesh) in BOTH party and note, and if a name is close to one in KNOWN_PARTIES, reuse that exact spelling.
-JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type":"OUT","note":"","category":"General","mode":"Cash","date":"YYYY-MM-DD","party":"","amount_mode":""}],"answer":"","party":"","budget_category":"","budget_amount":0}` + `\nKNOWN_PARTIES: ${JSON.stringify(partyGroups().map(g => g.name).slice(0, 40))}` + aiHistText() + (ledgerNeeded ? `\nLEDGER: ${JSON.stringify(aiContext())}` : '');
+JSON: {"intent":"add|ask|remind|budget|delete_last|greet","suggestions":[],"entries":[{"amount":0,"type":"OUT","note":"","category":"General","mode":"Cash","date":"YYYY-MM-DD","party":"","amount_mode":""}],"answer":"","party":"","budget_category":"","budget_amount":0}` + `\nKNOWN_PARTIES: ${JSON.stringify(partyGroups().map(g => g.name).slice(0, 40))}` + aiHistText() + (ledgerNeeded ? `\nLEDGER: ${JSON.stringify(aiContext())}` : '');
       try {
         const raw = (await aiCall(sys, promptText)).trim().replace(/```json|```/g, "");
         const parsed = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-        if (parsed.intent === 'ask' && parsed.answer) { aiAnswer(parsed.answer); aiRemember(promptText, parsed.answer); }
+        if (parsed.intent === 'greet') { aiGreet(parsed.answer, parsed.suggestions); aiRemember(promptText, String(parsed.answer || aiLast || '')); }
+        else if (parsed.intent === 'ask' && parsed.answer) { aiAnswer(parsed.answer); aiRemember(promptText, parsed.answer); }
         else if (parsed.intent === 'budget') aiBudgetAsk(parsed);
         else if (parsed.intent === 'delete_last') aiDeleteAsk();
         else if (parsed.intent === 'remind') {
@@ -2580,6 +2759,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       } finally { toggleLoading(false); }
     }
     function toggleLoading(isLoading) {
+      if (chatOpen) chatTyping(isLoading);
       document.getElementById('btn-text').style.display = isLoading ? 'none' : 'inline';
       document.getElementById('ai-loader').style.display = isLoading ? 'inline-block' : 'none';
     }
@@ -2615,6 +2795,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       aiAnswer(out + `\n\n⚠ Offline jawab — ${why}.`);
     }
     function fallbackLocalAI(prompt, isQuestion) {
+      if (aiIsGreet(prompt)) return aiGreet('', null);
       if (/budget/i.test(prompt)) return aiAnswer('Budget set karne ke liye Munim AI ka connect hona zaroori hai. Abhi Settings me Mahine ka Budget se set kar sakte hain.');
       if (/(last|aakhri|aakhiri|pichli|latest)\s+entry.*(hata|delete|undo|mita)|(hata|delete|mita)\w*\s+(do\s+)?(last|aakhri|aakhiri|pichli)\s+entry/i.test(prompt)) return aiDeleteAsk();
       const hasNum = /\d/.test(prompt);
@@ -2680,7 +2861,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       nudges.sort((a, b) => b.s - a.s);
       const chips = ['Is mahine ka hisab batao', 'Kisse paisa lena hai?', 'Kharcha kahan kam kar sakta hu?', 'Pichle mahine se tulna karo', 'Sabse bada kharcha kaun sa tha?'];
       try { const tc = Object.entries(spent).sort((a, b) => b[1] - a[1])[0]; if (tc && /^[A-Za-z]+$/.test(tc[0])) chips.splice(1, 0, `${tc[0]} par is mahine kitna gaya?`); } catch (e) {}
-      el.innerHTML = `<div class="section-title" style="margin-bottom:6px;">✦ Munim AI</div>` +
+      el.innerHTML = `<div class="section-title" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;"><span>✦ Munim AI</span><button type="button" class="linkish" style="text-transform:none;letter-spacing:0;" onclick="openChat()">⤢ Bada chat</button></div>` +
         (nudges.slice(0, 4).map(n => `<div class="ins-line">• ${n.h}</div>`).join('') || `<div class="ins-line">Sab theek hai. Koi pending alert nahi.</div>`) +
         `<div class="mn-chips">${chips.map(c => `<span class="mn-chip" onclick="askMunim('${c}')">${c}</span>`).join('')}</div>`;
       el.style.display = 'block';
@@ -2689,15 +2870,17 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
     function quickAdd(note, type, category, defaultMode) {
       const amountStr = prompt(`Enter amount for ${note}:`);
       if (!amountStr || isNaN(amountStr) || parseFloat(amountStr) <= 0) return;
+      if (!dupAsk({ id: 0, type, amount: parseFloat(amountStr), note, date: todayISO() })) return;
       createAndSaveEntry(type, parseFloat(amountStr), note, category, defaultMode || "Cash");
     }
 
-    function createAndSaveEntry(type, amount, note, category, mode, dateISO, party) {
+    function createAndSaveEntry(type, amount, note, category, mode, dateISO, party, photo) {
       const date = isISODate(dateISO) ? dateISO : todayISO();
       const entry = {
         id: Date.now(), type, amount, note, category, mode, date,
         timestamp: stampFor(date)
       };
+      if (photo) entry.photo = photo;
       if (party) {
         entry.kind = 'party'; entry.party = party;
         entry.dir = type === 'OUT' ? 'GAVE' : 'GOT';
@@ -2856,7 +3039,8 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       if (!last && transactions.length < 5) return;
       if (now - last < 7 * 864e5 || now - nag < 864e5) return;
       LS.setItem('ah_backup_nag_' + currentUser, String(now));
-      showToast(last ? 'Pichla backup 7 din se purana hai.' : 'Abhi tak backup nahi liya.', 'Backup lo', () => downloadBackupJSON(), 9000);
+      showToast(last ? 'Pichla backup 7 din se purana hai.' : 'Abhi tak backup nahi liya.', 'Backup lo', () => downloadBackupJSON(), 9000,
+        () => { LS.setItem('ah_backup_nag_' + currentUser, String(Date.now() + 2 * 864e5)); }); // swipe = 3 din baad yaad dilana
     }
 
     function downloadBackupJSON() {
@@ -2893,6 +3077,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
               mode: modes.includes(i.mode) ? i.mode : 'Cash',
               timestamp: String(i.timestamp || '').slice(0, 40),
               date: isISODate(i.date) ? i.date : toISO(new Date(Number(i.id) || Date.now())),
+              ...(typeof i.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(i.photo) && i.photo.length < 300000 ? { photo: i.photo } : {}),
               ...(i.kind === 'party' ? { kind: 'party', party: String(i.party || '').trim().slice(0, 40), dir: i.dir === 'GOT' ? 'GOT' : 'GAVE', ...(isISODate(i.due) ? { due: i.due } : {}) } : {})
             }));
 
@@ -2979,6 +3164,18 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
     function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
 
     /* ---------- Smart insights ---------- */
+    function renderToday() {
+      const el = document.getElementById('today-card'); if (!el) return;
+      const all = ledgerTx(), parties = partyGroups();
+      if (!all.length && !parties.length) { el.style.display = 'none'; return; }
+      const t = todayISO(), list = all.filter(x => entryDateISO(x) === t), s = sumTx(list);
+      const mask = v => hideBalance ? '••••' : v;
+      const late = parties.filter(g => { const d = partyDue(g); return g.bal > 0 && d && d.days >= 0; });
+      el.innerHTML = `<div class="section-title" style="margin-bottom:6px;">☀ Aaj ka hisaab (${esc(fmtDateShort(t))})</div>` +
+        (list.length ? `<div class="ins-line">Jama <b style="color:var(--pos)">${mask('+₹' + fmt(s.inn))}</b> • Kharcha <b style="color:var(--danger)">${mask('-₹' + fmt(s.out))}</b> • ${list.length} entry</div>` : `<div class="ins-line">Aaj abhi koi entry nahi hai. Din ka hisaab likh lein.</div>`) +
+        (late.length ? `<div class="ins-line">⏰ ${late.length} party ka paisa aaj tak due hai: ${late.slice(0, 3).map(g => esc(g.name)).join(', ')}${late.length > 3 ? '…' : ''}</div>` : '');
+      el.style.display = 'block';
+    }
     function renderInsights(pTx) {
       const el = document.getElementById('insight-card');
       if (!el) return;
@@ -3088,6 +3285,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
             <button class="p-tab sel-get" onclick="openPartyForm('GOT')"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Mila (mujhe mila)</button>
           </div>
           ${g.bal > 0 ? `<button class="btn-action wa-btn" style="width:100%; margin-bottom:12px;" data-k="${esc(g.key)}" onclick="sendPartyReminder(this.dataset.k)"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> WhatsApp Reminder Bhejein</button>` : ''}
+          <button class="btn-action wa-btn" style="width:100%; margin-bottom:12px;" data-k="${esc(g.key)}" onclick="partyStatementWA(this.dataset.k)"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> WhatsApp par hisaab bhejein</button>
           <button class="btn-action" style="width:100%; margin-bottom:12px;" data-k="${esc(g.key)}" onclick="partyStatementPDF(this.dataset.k)"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> Statement PDF bhejein</button>
           ${g.bal !== 0 ? `<div class="p-row" style="cursor:default; flex-wrap:wrap; gap:8px;"><div style="font-size:0.8rem;">⏰ Due date${partyDue(g) ? ': <b>' + esc(fmtDateShort(partyDue(g).due)) + '</b>' : ' (nahi lagayi)'}</div><div style="display:flex; gap:6px;"><input type="date" class="modal-input" id="pd-due" style="margin:0; padding:6px 8px; width:auto;" value="${partyDue(g) ? esc(partyDue(g).due) : ''}"><button class="ai-ghost" style="padding:6px 12px;" onclick="savePartyDue()">Save</button></div></div>` : ''}
           <div class="section-title">Hisaab ki history</div>
@@ -3155,6 +3353,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
         category: 'Udhar', mode: 'Udhar', date, timestamp: stampFor(date),
         ...(due ? { due } : {})
       };
+      if (!dupAsk(entry)) return;
       txSave(entry);
       partyCurrent = partyKey(name);
       partyView = 'detail';
@@ -3252,6 +3451,18 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
       showToast('Statement PDF download ho gayi');
     }
 
+    function partyStatementWA(key) {
+      const g = partyGroups().find(x => x.key === key); if (!g) return;
+      const rows = g.list.slice().sort((a, b) => entryDateISO(a).localeCompare(entryDateISO(b)) || Number(a.id) - Number(b.id));
+      let run = 0;
+      const lines = rows.map(t => { const a = Number(t.amount) || 0; run += t.dir === 'GOT' ? -a : a; return `${fmtDateShort(entryDateISO(t)).slice(0, 5)}  ${t.dir === 'GOT' ? 'Mila +' : 'Diya −'}₹${fmt(a)}${t.note ? ' (' + String(t.note).slice(0, 25) + ')' : ''}`; });
+      const shown = lines.slice(-25), cut = lines.length - shown.length, d = partyDue(g);
+      const text = `📒 *Udhar Hisaab: ${g.name}*\n--------------------------------\n` + (cut > 0 ? `(pichli ${cut} entries chhodi gayi)\n` : '') + shown.join('\n') +
+        `\n--------------------------------\nKul Diya: ₹${fmt(g.gave)}\nKul Mila: ₹${fmt(g.got)}\n` +
+        (g.bal > 0 ? `*Baaki (aapko dena hai): ₹${fmt(g.bal)}*` : g.bal < 0 ? `*Aapka paisa ₹${fmt(-g.bal)} humare paas jama hai*` : `*Hisaab barabar hai ✓*`) +
+        (d && g.bal > 0 ? `\nDue date: ${fmtDateShort(d.due)}` : '') + `\n\n_Aasaan Hisaab Khata_`;
+      window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
+    }
     function sendPartyReminder(key) {
       const g = partyGroups().find(x => x.key === key);
       if (!g || g.bal <= 0) return;
@@ -3284,6 +3495,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
 
       renderChart();
       renderInsights(pTx);
+      renderToday();
       renderMunim();
       renderBudgets();
       updatePartyStrip();
@@ -3315,7 +3527,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
         itemEl.innerHTML = `
           <div onclick="openEditModal(${itemId})">
             <div style="font-weight:700; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
-              ${esc(item.note)}
+              ${esc(item.note)}${item.photo ? ` <button type="button" style="background:none;border:0;padding:0 2px;cursor:pointer;color:var(--accent);" aria-label="Bill ki photo dekhein" onclick="event.stopPropagation(); viewEntryPhoto(${Number(item.id)})"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></button>` : ''}
               <span class="category-badge">${esc(item.category || 'General')}</span>
               <span class="payment-mode-tag ${modeClass}">${esc(item.mode || 'Cash')}</span>
             </div>
@@ -3501,6 +3713,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
           const raw = (await aiCall(sys, 'Read this bill.', c.toDataURL('image/jpeg', 0.8))).trim().replace(/```json|```/g, '');
           const e = aiNorm(JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)), 'Bill');
           if (!e) throw new Error('amount nahi mila');
+          try { e.photo = photoFromCanvas(c); } catch (er) {}
           aiPreview([e]); aiSaid = 'Bill ki photo se padha gaya'; aiDraw();
         } catch (err) { console.warn('Bill scan failed:', err); aiAnswer('Bill padh nahi paaya. Saaf aur seedhi photo lein, ya seedha likhkar entry karein.'); }
         finally { toggleLoading(false); }
@@ -3559,6 +3772,187 @@ JSON: {"intent":"add|ask|remind|budget|delete_last","entries":[{"amount":0,"type
         if (worst) nudges.push({ s: 60, h: `Dhyan dein: <b>${esc(String(worst.x.note || worst.x.category || 'Entry').slice(0, 30))}</b> ₹${fmt(worst.x.amount)} hai, jabki ${esc(worst.x.category || 'General')} ka aam kharcha ~₹${fmt(Math.round(worst.avg))} rehta hai`});
       } catch (e) {}
     }
+
+    /* ================= Munim bada chat (pichli baatein yaad rakhta hai) ================= */
+    let chatOpen = false, chatMsgs = [], chatLive = null, chatTypingEl = null, chatBusy = false, chatFull = false, chatHist = false;
+    function chatApplyFull(on) {
+      chatFull = !!on;
+      const sh = document.querySelector('.chat-shell'), bt = document.getElementById('chat-fs'), ic = document.getElementById('chat-fs-ic');
+      if (sh) sh.classList.toggle('chat-full', chatFull);
+      if (bt) { bt.classList.toggle('on', chatFull); const t = chatFull ? 'Full screen band karein' : 'Full screen'; bt.setAttribute('aria-label', t); bt.title = t; }
+      if (ic) ic.innerHTML = '<use href="#' + (chatFull ? 'i-compress' : 'i-expand') + '"/>';
+    }
+    function chatToggleFull() {
+      const ov = document.getElementById('chat-overlay');
+      if (!chatFull) {
+        chatApplyFull(true);
+        try { const p = ov.requestFullscreen && ov.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      } else {
+        chatApplyFull(false);
+        try { if (document.fullscreenElement) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+      }
+    }
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && chatFull) chatApplyFull(false); });
+    window.addEventListener('popstate', () => { if (chatOpen) { chatHist = false; closeChat(true); } });
+    function chatSuggest(list) {
+      const b = document.getElementById('chat-body'); if (!b) return;
+      b.querySelectorAll('.cb-sug').forEach(x => x.remove());
+      const bubs = b.querySelectorAll('.cb.m:not(.typing):not(.card)'), last = bubs[bubs.length - 1]; if (!last) return;
+      const w = document.createElement('div'); w.className = 'cb-sug';
+      list.forEach(q => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mn-chip'; bt.textContent = q; bt.onclick = () => { w.remove(); chatSend(q); }; w.appendChild(bt); });
+      last.appendChild(w); chatScroll();
+    }
+    const chatKey = () => 'ah_chat_' + currentUser;
+    const CHAT_GREET = 'Namaste! Main Munim hoon. Entry likhiye ya bolkar batayiye (jaise "Ramesh ko 500 diya"), ya apne hisaab ke baare me poochiye. Is chat me meri pichli baatein yaad rehti hain, to aap "aur pichle mahine?" jaise follow-up bhi pooch sakte hain.';
+    function chatLoad() {
+      try { const a = JSON.parse(LS.getItem(chatKey()) || '[]'); chatMsgs = Array.isArray(a) ? a.filter(m => m && (m.r === 'u' || m.r === 'm') && typeof m.t === 'string') : []; } catch (e) { chatMsgs = []; }
+    }
+    function chatPersist() { try { LS.setItem(chatKey(), JSON.stringify(chatMsgs.slice(-60))); } catch (e) {} }
+    function chatSeedHist() {
+      aiHist = []; let q = null;
+      chatMsgs.forEach(m => { if (m.r === 'u') q = m; else if (q) { aiHist.push({ q: q.t.slice(0, 200), a: m.t.slice(0, 400), t: m.ts || Date.now() }); q = null; } });
+      aiHist = aiHist.slice(-6);
+    }
+    function chatSub() {
+      const el = document.getElementById('chat-sub'); if (!el) return;
+      const n = aiHistFresh().length;
+      el.textContent = n ? 'Pichli ' + n + ' baatein yaad hain' : 'Aapka khata sahayak';
+    }
+    function chatScroll() { const b = document.getElementById('chat-body'); if (b) b.scrollTop = b.scrollHeight; }
+    function chatBubble(m) {
+      const el = document.createElement('div'); el.className = 'cb ' + (m.r === 'u' ? 'u' : 'm');
+      const t = document.createElement('div'); t.innerHTML = esc(m.t).replace(/\n/g, '<br>'); el.appendChild(t);
+      const d = new Date(m.ts || Date.now()), meta = document.createElement('div'); meta.className = 'cb-meta';
+      const tm = document.createElement('span'); tm.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()); meta.appendChild(tm);
+      if (m.r === 'm') { const b = document.createElement('button'); b.type = 'button'; b.className = 'cb-spk'; b.setAttribute('aria-label', 'Suniye'); b.textContent = '🔊'; b.onclick = () => { aiLast = m.t; aiSpeak(); }; meta.appendChild(b); }
+      el.appendChild(meta);
+      return el;
+    }
+    function chatAdd(r, text) {
+      const m = { r, t: String(text).slice(0, 1500), ts: Date.now() };
+      chatMsgs.push(m); chatMsgs = chatMsgs.slice(-60); chatPersist();
+      const b = document.getElementById('chat-body');
+      if (b) {
+        const ref = (chatLive && chatLive.parentNode === b) ? chatLive : ((chatTypingEl && chatTypingEl.parentNode === b) ? chatTypingEl : null);
+        const gr = b.querySelector('.cb[data-greet]'); if (gr) gr.remove();
+        b.insertBefore(chatBubble(m), ref); chatScroll();
+      }
+      return m;
+    }
+    const chatUser = t => chatAdd('u', t), chatBot = t => chatAdd('m', t);
+    function chatTyping(on) {
+      const b = document.getElementById('chat-body'); if (!b) return;
+      if (on) { if (chatTypingEl) return; chatTypingEl = document.createElement('div'); chatTypingEl.className = 'cb m typing'; chatTypingEl.innerHTML = '<span></span><span></span><span></span>'; b.appendChild(chatTypingEl); chatScroll(); }
+      else if (chatTypingEl) { chatTypingEl.remove(); chatTypingEl = null; }
+    }
+    /* aiPanel() ka kaam chat me: preview / sawal-jawab card chat ke andar hi dikhta hai */
+    function chatPanel(html, sheet) {
+      const b = document.getElementById('chat-body'); if (!b) return;
+      if (!html) { if (chatLive) { chatLive.remove(); chatLive = null; } return; }
+      const fresh = !chatLive || chatLive.parentNode !== b;
+      if (fresh) { chatLive = document.createElement('div'); b.appendChild(chatLive); }
+      chatLive.className = 'cb ' + (sheet ? 'card' : 'm');
+      chatLive.innerHTML = html;
+      if (fresh) chatScroll();
+    }
+    function chatRender() {
+      const b = document.getElementById('chat-body'); if (!b) return;
+      b.innerHTML = ''; chatLive = null; chatTypingEl = null;
+      if (!chatMsgs.length) chatAutoGreet();
+      else chatMsgs.forEach(m => b.appendChild(chatBubble(m)));
+      chatScroll(); chatSub();
+    }
+    /* Chat khulte hi (jab koi purani baat na ho) Munim AI khud greet karta hai aur suggestion deta hai */
+    let chatGreetBusy = false;
+    async function chatAutoGreet() {
+      if (chatGreetBusy) return;
+      chatGreetBusy = true; chatTyping(true);
+      let text = '', sug = null;
+      try {
+        const sys = `You are "Munim", the AI assistant inside an Indian khata/ledger app. Today is ${todayISO()}. Current hour is ${new Date().getHours()}. Reply with ONLY one JSON object, no markdown. The user has just opened the chat. Greet warmly in Hinglish and wish subah/dopahar/shaam/raat to match the hour, say you are Munim, max 2 short lines. If LEDGER shows something useful (pending udhar, budget, kharcha), mention one thing briefly; never invent numbers. Give 3 or 4 short tappable suggestions in "suggestions", each under 40 characters, written as something the user would say, based on LEDGER. JSON: {"answer":"","suggestions":[]}\nLEDGER: ${JSON.stringify(aiContext())}`;
+        const raw = (await aiCall(sys, 'Chat abhi khula hai, greet karo.')).trim().replace(/```json|```/g, '');
+        const d = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+        text = String(d.answer || '').trim(); sug = d.suggestions;
+      } catch (e) { console.warn('auto greet failed', e); }
+      chatGreetBusy = false; chatTyping(false);
+      if (!chatOpen || chatMsgs.length) return;     // beech me user ne kuch likh diya ya chat band ho gayi
+      if (text) aiGreet(text, sug);
+      else { chatBot(CHAT_GREET); chatSuggest(AI_DEF_SUG); }
+    }
+    function chatChips() {
+      const el = document.getElementById('chat-chips'); if (!el) return;
+      const list = ['Is mahine ka hisab batao', 'Kisse paisa lena hai?', 'Kharcha kahan kam kar sakta hu?', 'Pichle mahine se kitna zyada kharcha hua?'];
+      el.innerHTML = list.map(c => `<button type="button" class="mn-chip" data-q="${esc(c)}">${esc(c)}</button>`).join('');
+      el.querySelectorAll('button').forEach(b => { b.onclick = () => chatSend(b.dataset.q); });
+    }
+    function openChat() {
+      if (!currentUser) return;
+      if (chatOpen) return;
+      const hadPending = aiPending.length > 0;
+      aiPanel('');                                   // chhote screen ka sheet/panel band (chatOpen abhi false hai)
+      chatLoad(); chatSeedHist();
+      chatOpen = true;
+      try { history.pushState({ ahChat: 1 }, ''); chatHist = true; } catch (e) { chatHist = false; }
+      document.getElementById('chat-overlay').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      chatRender(); chatChips();
+      const main = document.getElementById('ai-input-text'), inp = document.getElementById('chat-input');
+      if (main && main.value.trim()) { inp.value = main.value.trim(); main.value = ''; }
+      if (hadPending) aiDraw();                      // adhoori entry ka preview chat me le aao
+      setTimeout(() => { try { inp.focus(); } catch (e) {} }, 150);
+    }
+    function closeChat(fromPop) {
+      if (!chatOpen) return;
+      try { if (document.fullscreenElement) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+      chatApplyFull(false);
+      try { if (isRecording && recognition) recognition.stop(); } catch (e) {}
+      chatTyping(false);
+      chatOpen = false; chatLive = null;
+      document.getElementById('chat-overlay').style.display = 'none';
+      document.body.style.overflow = '';
+      if (aiPending.length) aiDraw();                // preview wapas chhote sheet me
+      if (chatHist) { chatHist = false; if (fromPop !== true) { try { history.back(); } catch (e) {} } }
+    }
+    function chatFromAnswer() {
+      const q = aiLastQ, a = aiLast;
+      aiPanel(''); openChat();
+      if (q) chatUser(q);
+      if (a) { chatBot(a); aiRemember(q || 'sawal', a); chatSub(); }
+    }
+    function chatClear() {
+      if (!confirm('Chat ki saari purani baatein hata dein?')) return;
+      chatMsgs = []; aiHist = []; LS.removeItem(chatKey());
+      chatRender();
+    }
+    function chatSendInput() {
+      const i = document.getElementById('chat-input'), t = i.value.trim();
+      if (!t) return;
+      i.value = ''; chatSend(t);
+    }
+    async function chatSend(text) {
+      text = String(text || '').trim();
+      if (!text || chatBusy || !chatOpen) return;
+      chatBusy = true;
+      const before = chatMsgs.length, start = Date.now();
+      chatUser(text);
+      document.getElementById('ai-input-text').value = text;
+      try { await processGroqAI(); } catch (e) { console.warn('chat send failed', e); }
+      chatBusy = false;
+      if (!chatOpen) return;
+      const bots = chatMsgs.slice(before + 1).filter(m => m.r === 'm');
+      const last = aiHist[aiHist.length - 1];
+      if (!last || last.t < start) {                 // AI ne khud yaad nahi rakha to hum rakhte hain
+        if (bots.length) aiRemember(text, bots.map(m => m.t).join(' '));
+        else if (aiPending.length) aiRemember(text, 'Entry ka preview dikhaya: ' + aiPending.map(e => (e.type === 'IN' ? '+' : '-') + '₹' + e.amount + ' ' + String(e.note || '').slice(0, 20)).join(', '));
+      }
+      chatSub();
+      try { document.getElementById('chat-input').focus(); } catch (e) {}
+    }
+    (function () {
+      const i = document.getElementById('chat-input');
+      if (i) i.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); chatSendInput(); } });
+      document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && chatOpen && aiEditing < 0) closeChat(); });
+    })();
 
     /* ---------- Install-able app (PWA) ---------- */
     let pwaEvt = null;
