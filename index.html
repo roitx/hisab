@@ -826,6 +826,12 @@
     .login-screen.locked #forgot-mode-btn { display: none !important; }
     .login-screen.locked { z-index: 3000; }
     #user-phone-input[readonly] { opacity: .75; }
+    .book-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--chip, rgba(255,255,255,.06)); color: var(--text-main); font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; max-width: 100%; }
+    .book-chip .ic { width: 15px; height: 15px; margin: 0; } .book-chip #book-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+    .book-row { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
+    .book-row.cur { border-color: var(--primary); background: var(--soft, rgba(52,211,153,.08)); }
+    .book-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .book-row small { color: var(--text-muted); }
+    .book-row .bk-act { background: none; border: 0; color: var(--accent); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; padding: 6px; }
   </style>
 </head>
 <body>
@@ -894,6 +900,7 @@
       <div>
         <div class="brand-title" id="app-header-title">Aasaan Hisaab AI Enterprise</div>
         <div style="font-size: 0.68rem; color: var(--primary);" id="user-display">● Sync Active</div>
+        <button type="button" class="book-chip" id="book-chip" onclick="openBookModal()" aria-label="Khata badlein"><svg class="ic" aria-hidden="true"><use href="#i-ledger"/></svg><span id="book-name">Mera khata</span><span aria-hidden="true">▾</span></button>
       </div>
       <a class="code-lab-btn" id="code-lab-btn" href="createfile.html" title="Roitx Code Lab" aria-label="Roitx Code Lab kholein">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
@@ -1143,6 +1150,19 @@
     </div>
   </div>
 
+  <!-- Mere khate (ghar / dukaan / kheti) -->
+  <div class="modal-overlay" id="book-modal" onclick="if(event.target===this)closeModal('book-modal')">
+    <div class="modal-content" style="max-width:380px;">
+      <button class="close-btn" onclick="closeModal('book-modal')" aria-label="Band karein"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <h3 class="sheet-title"><svg class="ic" aria-hidden="true"><use href="#i-ledger"/></svg> Mere khate</h3>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Har khata alag rehta hai: uska hisaab, udhar, report aur Munim sab alag.</p>
+      <div id="book-list"></div>
+      <label style="font-size:0.75rem; color:var(--text-muted);">Naya khata</label>
+      <input type="text" id="book-new" class="modal-input" maxlength="24" placeholder="Jaise: Dukaan, Kheti" autocomplete="off">
+      <button class="btn-action" style="width:100%; margin-top:8px;" onclick="bookAdd()">Khata banayein</button>
+    </div>
+  </div>
+
   <!-- Change PIN Modal (In-page update option) -->
   <div class="modal-overlay" id="change-pin-modal">
     <div class="modal-content">
@@ -1352,7 +1372,7 @@
         <h4><i>2</i>Hum kaun sa data lete hain</h4>
         <ul>
           <li><b>Account:</b> aapka mobile number, PIN (4 ya 6 digit, sirf hash ke roop me), aur security question ka jawab (ye bhi hash me).</li>
-          <li><b>Khata data:</b> aapki entries (amount, note, category, Cash/Bank/Udhar, tarikh), udhar wali parties ke naam aur balance, aur aapke budget. Agar aap jodein to bill/saboot ki chhoti photo bhi entry ke saath cloud me save hoti hai.</li>
+          <li><b>Khata data:</b> aapki entries (amount, note, category, Cash/Bank/Udhar, tarikh), udhar wali parties ke naam aur balance, aur aapke budget, khaton ke naam. Agar aap jodein to bill/saboot ki chhoti photo bhi entry ke saath cloud me save hoti hai.</li>
           <li><b>AI Munim:</b> jo text aap likhte ya bolte hain, bill ki photo, aur sawal poochne par aapke khate ka chhota saaransh (is period ka jama-kharcha, pichle 6 mahine ka mahine-wise total, category-wise kharcha, sabse bade kharche, party balance, haal ki kuch entries aur isi session ke pichle 3 sawal-jawab).</li>
           <li><b>Aapki pasand:</b> theme, rang, bhasha, balance chhupana, har-mahine ki entries ki list aur Munim chat ki pichli baatein. Ye sirf aapke phone me rehti hain (Munim chat me "Chat saaf karein" dabane par chat hat jati hai).</li>
         </ul>
@@ -1491,7 +1511,7 @@
           <tr><td><code>ah_user_phone</code>, <code>ah_last_phone</code></td><td>Login yaad rakhna</td><td>Logout tak (last number alag rehta hai)</td></tr>
           <tr><td><code>ah_pin_*</code>, <code>ah_sec_q_*</code>, <code>ah_sec_ans_*</code></td><td>PIN aur security answer ka hash (offline login)</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_autologout</code>, <code>ah_last_backup_*</code>, <code>ah_backup_nag_*</code></td><td>Auto-logout ka samay aur backup yaad dilane ki tarikh</td><td>Jab tak browser data clear na ho</td></tr>
-          <tr><td><code>ah_applock</code>, <code>ah_locked</code>, <code>ah_bio_*</code></td><td>App lock setting aur fingerprint / face unlock ka credential ID (fingerprint ya chehre ka data nahi)</td><td>Jab tak aap band na karein ya logout/delete na karein</td></tr>
+          <tr><td><code>ah_applock</code>, <code>ah_locked</code>, <code>ah_bio_*</code>, <code>ah_books_*</code>, <code>ah_book_*</code></td><td>App lock setting, fingerprint / face unlock ka credential ID (fingerprint ya chehre ka data nahi), aur alag-alag khaton ke naam</td><td>Jab tak aap band na karein ya logout/delete na karein</td></tr>
           <tr><td><code>ah_fail_*</code>, <code>ah_lock_*</code></td><td>Galat PIN ginti aur 60 second ka lock</td><td>Chhota samay</td></tr>
           <tr><td><code>ah_tx_*</code>, <code>ah_pend_*</code></td><td>Khata ki copy aur jo entries sync hona baaki hain</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_budgets_*</code>, <code>ah_recurring_*</code>, <code>ah_chat_*</code></td><td>Budget, har-mahine ki entries aur Munim chat ki yaaddasht</td><td>Jab tak browser data clear na ho</td></tr>
@@ -1546,7 +1566,8 @@
     let selectedWalletFilter = 'ALL';
     let selectedChartType = 'bar';
     let currentChart = null;
-    let transactions = [];
+    let transactions = [];        // abhi khule khata ki entries (view)
+    let allTx = [], curBook = 'main', books = [];   // allTx = saare khaton ki entries
     let isForgotMode = false;
     let selectedPeriod = LS.getItem('ah_period') || 'month';
     let hideBalance = LS.getItem('ah_hide_balance') === '1';
@@ -1766,7 +1787,7 @@
     }
     function unlockApp() {
       lockUIReset(); LS.removeItem('ah_hidden_at');
-      gid('login-screen').style.display = 'none'; gid('bottom-nav').style.display = 'flex'; lastActive = Date.now();
+      gid('login-screen').style.display = 'none'; gid('bottom-nav').style.display = 'flex'; lastActive = Date.now(); setTimeout(runShortcut, 400);
     }
     function markHidden() { if (currentUser && !appLocked && appLockMin() >= 0) LS.setItem('ah_hidden_at', String(Date.now())); }
     document.addEventListener('visibilitychange', () => {
@@ -2091,13 +2112,14 @@
       gid('bottom-nav').style.display = 'flex';
       gid('user-display').innerText = `● Safe: ${currentUser}`;
       gid('settings-phone').textContent = `Account: ${currentUser}`;
-      transactions = txCacheRead();          // pehle phone ka saved data turant dikhao
+      allTx = txCacheRead(); booksLoad(); applyBook();          // pehle phone ka saved data turant dikhao
       if (!LS.getItem('ah_cookies_accepted')) gid('cookie-banner').style.display = 'flex';
       syncFromFirebase();
       render();
       window.scrollTo(0, 0);
       try { const sel = gid('autologout-sel'); if (sel) sel.value = String(autoLogoutMin()); gid('applock-sel').value = LS.getItem('ah_applock') || ''; bioLabel(); } catch (e) {}
       setTimeout(backupNag, 5000);
+      setTimeout(runShortcut, 700);
     }
 
     function logoutUser() {
@@ -2108,7 +2130,7 @@
       if (unsubTx) { unsubTx(); unsubTx = null; }
       LS.removeItem('ah_user_phone');
       currentUser = null;
-      transactions = [];
+      transactions = []; allTx = [];
       budgets = {};
       aiHist = []; aiAct = null; try { aiPanel(''); } catch (e) {}
       gid('cookie-banner').style.display = 'none';
@@ -2182,7 +2204,7 @@
       }
     }
     function wipeLocalAccount(user) {
-      ['ah_bio_', 'ah_bionag_', 'ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_', 'ah_chat_']
+      ['ah_books_', 'ah_book_', 'ah_bio_', 'ah_bionag_', 'ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_', 'ah_chat_']
         .forEach(k => LS.removeItem(k + user));
       LS.removeItem('ah_user_phone');
       if (LS.getItem('ah_last_phone') === user) LS.removeItem('ah_last_phone');
@@ -2215,13 +2237,13 @@
       closeModal('danger-modal');
       if (acc) {
         wipeLocalAccount(user);
-        currentUser = null; transactions = []; budgets = {}; aiHist = []; aiAct = null; try { aiPanel(''); } catch (e) {}
+        currentUser = null; transactions = []; allTx = []; budgets = {}; aiHist = []; aiAct = null; try { aiPanel(''); } catch (e) {}
         gid('cookie-banner').style.display = 'none';
         document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
         showLoginUI();
         showToast('Account delete ho gaya.', null, null, 5000);
       } else {
-        transactions = [];
+        transactions = []; allTx = [];
         txCacheWrite();
         render();
         syncFromFirebase();
@@ -2237,13 +2259,73 @@
        ===================================================================== */
     let unsubTx = null;
     const txCol = user => db.collection("users").doc(user).collection("transactions");
+    /* ---------- Alag-alag khate (ghar, dukaan, kheti...). Har entry par 'book' lagta hai; purani entries 'main' khata me ---------- */
+    function booksLoad() {
+      try { books = JSON.parse(LS.getItem('ah_books_' + currentUser) || '[]'); } catch (e) { books = []; }
+      if (!Array.isArray(books)) books = [];
+      books = books.filter(b => b && /^[A-Za-z0-9_-]{1,20}$/.test(String(b.id)));
+      if (!books.some(b => b.id === 'main')) books.unshift({ id: 'main', name: 'Mera khata' });
+      curBook = LS.getItem('ah_book_' + currentUser) || 'main';
+    }
+    function booksSave() {
+      try { LS.setItem('ah_books_' + currentUser, JSON.stringify(books)); } catch (e) {}
+      if (db && currentUser) db.collection('users').doc(currentUser).set({ books: books }, { mergeFields: ['books'] }).catch(() => {});
+    }
+    const bookName = id => (books.find(b => b.id === id) || { name: 'Mera khata' }).name;
+    function applyBook() {
+      allTx.forEach(t => { const b = t.book || 'main'; if (!books.some(x => x.id === b)) books.push({ id: b, name: 'Khata ' + books.length }); });   // naya device: entries kabhi chhupti nahi
+      if (!books.some(b => b.id === curBook)) curBook = 'main';
+      transactions = allTx.filter(t => (t.book || 'main') === curBook);
+      const n = document.getElementById('book-name'); if (n) n.textContent = bookName(curBook);
+    }
+    function openBookModal() { renderBooks(); openModal('book-modal'); }
+    function renderBooks() {
+      const box = document.getElementById('book-list'); if (!box) return;
+      box.innerHTML = books.map(b => {
+        const n = allTx.filter(t => (t.book || 'main') === b.id).length;
+        return `<div class="book-row${b.id === curBook ? ' cur' : ''}" data-id="${esc(b.id)}" onclick="bookSelect(this.dataset.id)"><b>${esc(b.name)}</b><small>${n} entry</small>` +
+          `<button type="button" class="bk-act" data-id="${esc(b.id)}" onclick="event.stopPropagation();bookRename(this.dataset.id)">Naam</button>` +
+          (b.id === 'main' ? '' : `<button type="button" class="bk-act" style="color:var(--danger)" data-id="${esc(b.id)}" onclick="event.stopPropagation();bookDelete(this.dataset.id)">Hatayein</button>`) + `</div>`;
+      }).join('');
+    }
+    function bookSelect(id) {
+      if (!books.some(b => b.id === id)) return;
+      curBook = id; LS.setItem('ah_book_' + currentUser, id);
+      applyBook(); render(); closeModal('book-modal'); showToast(`"${bookName(id)}" khata khul gaya.`);
+    }
+    function bookAdd() {
+      const inp = document.getElementById('book-new'), name = (inp.value || '').trim().slice(0, 24);
+      if (!name) return showToast('Khate ka naam likhein.');
+      if (books.length >= 8) return showToast('Zyada se zyada 8 khate ban sakte hain.');
+      if (books.some(b => b.name.toLowerCase() === name.toLowerCase())) return showToast('Is naam ka khata pehle se hai.');
+      const id = 'b' + Date.now().toString(36); books.push({ id, name }); booksSave(); inp.value = ''; bookSelect(id);
+    }
+    function bookRename(id) {
+      const b = books.find(x => x.id === id); if (!b) return;
+      const name = (prompt('Khate ka naya naam:', b.name) || '').trim().slice(0, 24); if (!name) return;
+      b.name = name; booksSave(); applyBook(); renderBooks();
+    }
+    function bookDelete(id) {
+      if (id === 'main') return;
+      if (allTx.some(t => (t.book || 'main') === id)) return showToast('Is khate me entries hain. Pehle unhe hatayein ya backup lein.');
+      books = books.filter(b => b.id !== id); if (curBook === id) { curBook = 'main'; LS.setItem('ah_book_' + currentUser, 'main'); }
+      booksSave(); applyBook(); render(); renderBooks();
+    }
+    /* ---------- Home screen shortcuts: ?a=kharcha | jama | udhar (manifest ke shortcuts se) ---------- */
+    let shortcutA = (() => { try { const a = new URLSearchParams(location.search).get('a'); if (a) history.replaceState(null, '', location.pathname + location.hash); return a; } catch (e) { return null; } })();
+    function runShortcut() {
+      if (!shortcutA || !currentUser || appLocked) return;
+      const a = shortcutA; shortcutA = null;
+      if (a === 'kharcha') openManualModal('OUT'); else if (a === 'jama') openManualModal('IN');
+      else if (a === 'udhar') { openPartyModal(); openPartyForm('GAVE'); }
+    }
     function txCacheRead() {
       try { const a = JSON.parse(LS.getItem('ah_tx_' + currentUser) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
     }
     function txCacheWrite() {
-      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(transactions)); return; } catch (e) {}
+      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(allTx)); return; } catch (e) {}
       // jagah kam pad gayi: photo hatakar baaki khata to save kar lo (photo cloud me rehti hai)
-      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(transactions.map(t => { if (!t.photo) return t; const c = Object.assign({}, t); delete c.photo; return c; }))); } catch (e) {}
+      try { LS.setItem('ah_tx_' + currentUser, JSON.stringify(allTx.map(t => { if (!t.photo) return t; const c = Object.assign({}, t); delete c.photo; return c; }))); } catch (e) {}
     }
     function pendRead(user) {
       try { const a = JSON.parse(LS.getItem('ah_pend_' + user) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
@@ -2261,11 +2343,13 @@
     }
     function flushPending() { if (currentUser) pendRead(currentUser).forEach(cloudSet); }
     function txUpsertLocal(e) {
-      const i = transactions.findIndex(t => Number(t.id) === Number(e.id));
-      if (i >= 0) transactions[i] = e; else transactions.push(e);
-      transactions.sort((a, b) => Number(b.id) - Number(a.id));
+      const i = allTx.findIndex(t => Number(t.id) === Number(e.id));
+      if (i >= 0) allTx[i] = e; else allTx.push(e);
+      allTx.sort((a, b) => Number(b.id) - Number(a.id));
+      applyBook();
     }
     function txSave(entry) {
+      if (!entry.book) entry.book = curBook;
       txUpsertLocal(entry);
       txCacheWrite();
       render();
@@ -2273,7 +2357,7 @@
     }
     function txRemove(id) {
       id = Number(id);
-      transactions = transactions.filter(t => Number(t.id) !== id);
+      allTx = allTx.filter(t => Number(t.id) !== id); applyBook();
       txCacheWrite();
       if (currentUser) pendDone(currentUser, id);
       render();
@@ -2285,13 +2369,18 @@
       if (!db || !currentUser) return;
       if (unsubTx) { unsubTx(); unsubTx = null; }
       const user = currentUser;
+      db.collection('users').doc(user).get().then(d => {      // khaton ke naam cloud se
+        const cb = d && d.exists && d.data() && d.data().books; if (!Array.isArray(cb) || user !== currentUser) return;
+        cb.forEach(b => { if (!b || !/^[A-Za-z0-9_-]{1,20}$/.test(String(b.id))) return; const x = books.find(y => y.id === b.id), nm = String(b.name || '').slice(0, 24); if (x) { if (nm) x.name = nm; } else books.push({ id: b.id, name: nm || 'Khata' }); });
+        try { LS.setItem('ah_books_' + user, JSON.stringify(books)); } catch (e) {} applyBook(); render();
+      }).catch(() => {});
       unsubTx = txCol(user).orderBy("id", "desc").onSnapshot(snapshot => {
         if (user !== currentUser) return;
         const list = [];
         snapshot.forEach(doc => list.push(doc.data()));
         // cloud abhi khali-cache se aaya ho to phone ka data mat mitao
-        if (snapshot.metadata.fromCache && !list.length && transactions.length) return;
-        transactions = list;
+        if (snapshot.metadata.fromCache && !list.length && allTx.length) return;
+        allTx = list; applyBook();
         txCacheWrite();
         render();
         if (!snapshot.metadata.fromCache) flushPending();
@@ -3273,7 +3362,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last|greet|chat","suggestions":[],
 
     function downloadBackupJSON() {
       let rec = []; try { recLoad(); rec = recurring; } catch (e) {}
-      const pack = { app: 'aasaan-hisaab', v: 2, date: new Date().toISOString(), transactions: transactions, budgets: budgets || {}, recurring: rec };
+      const pack = { app: 'aasaan-hisaab', v: 2, date: new Date().toISOString(), transactions: allTx, books: books, budgets: budgets || {}, recurring: rec };
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(pack));
       LS.setItem('ah_last_backup_' + currentUser, String(Date.now()));
       try { updateBackupInfo(); } catch (e) {}
@@ -3305,12 +3394,14 @@ JSON: {"intent":"add|ask|remind|budget|delete_last|greet|chat","suggestions":[],
               mode: modes.includes(i.mode) ? i.mode : 'Cash',
               timestamp: String(i.timestamp || '').slice(0, 40),
               date: isISODate(i.date) ? i.date : toISO(new Date(Number(i.id) || Date.now())),
+              ...(typeof i.book === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(i.book) ? { book: i.book } : {}),
               ...(typeof i.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(i.photo) && i.photo.length < 300000 ? { photo: i.photo } : {}),
               ...(i.kind === 'party' ? { kind: 'party', party: String(i.party || '').trim().slice(0, 40), dir: i.dir === 'GOT' ? 'GOT' : 'GAVE', ...(isISODate(i.due) ? { due: i.due } : {}) } : {})
             }));
 
           if (!valid.length && !(extras && (extras.budgets || extras.recurring))) return alert("Is file me koi valid entry nahi mili.");
 
+          if (extras && Array.isArray(extras.books)) { extras.books.forEach(b => { if (b && /^[A-Za-z0-9_-]{1,20}$/.test(String(b.id)) && !books.some(x => x.id === b.id)) books.push({ id: b.id, name: String(b.name || 'Khata').slice(0, 24) }); }); booksSave(); }
           valid.forEach(txUpsertLocal);
           txCacheWrite();
           render();
@@ -3906,7 +3997,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last|greet|chat","suggestions":[],
       return { list, inn: s.inn, out: s.out, cats };
     }
     function renderReport() {
-      const MN = ['Janwari', 'Farwari', 'March', 'April', 'May', 'June', 'July', 'August', 'Sitambar', 'Oktobar', 'Navambar', 'Disambar'];
+      const MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       document.getElementById('rp-title').textContent = `${MN[rpM]} ${rpY}`;
       const cur = rpData(rpY, rpM), prev = rpData(rpM ? rpY : rpY - 1, rpM ? rpM - 1 : 11), body = document.getElementById('rp-body');
       if (!cur.list.length) { body.innerHTML = '<div class="empty-state">Is mahine koi entry nahi hai.</div>'; return; }

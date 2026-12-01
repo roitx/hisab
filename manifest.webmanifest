@@ -12,5 +12,10 @@
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Naya kharcha", "short_name": "Kharcha", "description": "Seedha naya kharcha likhein", "url": "./index.html?a=kharcha", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Naya jama", "short_name": "Jama", "description": "Seedha naya jama likhein", "url": "./index.html?a=jama", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Naya udhar", "short_name": "Udhar", "description": "Kisi ko udhar diya ya liya", "url": "./index.html?a=udhar", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
