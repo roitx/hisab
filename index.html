@@ -832,6 +832,8 @@
     .book-row.cur { border-color: var(--primary); background: var(--soft, rgba(52,211,153,.08)); }
     .book-row b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .book-row small { color: var(--text-muted); }
     .book-row .bk-act { background: none; border: 0; color: var(--accent); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; padding: 6px; }
+    .pin-pad { display: none; } #pin-group.open .pin-pad { display: grid; }
+    .pin-dots { cursor: pointer; } #pin-group.open .pin-dots, .pin-dots:focus-visible { border-color: var(--primary); outline: none; }
   </style>
 </head>
 <body>
@@ -864,7 +866,7 @@
         <div id="pin-group">
           <label class="login-label" for="user-pin-input" id="pin-label">PIN</label>
           <div class="pin-wrap">
-            <input type="password" id="user-pin-input" class="login-input pin-native" maxlength="6" inputmode="none" readonly autocomplete="off" tabindex="-1" aria-hidden="true"><div class="pin-dots" id="pin-dots" role="img" aria-label="PIN"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <input type="password" id="user-pin-input" class="login-input pin-native" maxlength="6" inputmode="none" readonly autocomplete="off" tabindex="-1" aria-hidden="true" onfocus="pinPadOpen(true)"><div class="pin-dots" id="pin-dots" role="button" tabindex="0" aria-label="PIN daalein" aria-expanded="false" onclick="pinPadOpen(true)" onkeydown="if(event.key===' '){event.preventDefault();pinPadOpen(true)}"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <button type="button" class="pin-eye" id="pin-eye" onclick="togglePinVisibility()" aria-label="PIN dikhayein / chhupayein"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
           <div class="pin-pad" id="pin-pad" role="group" aria-label="PIN keypad"><button type="button" onclick="padPress('1')">1</button><button type="button" onclick="padPress('2')">2</button><button type="button" onclick="padPress('3')">3</button><button type="button" onclick="padPress('4')">4</button><button type="button" onclick="padPress('5')">5</button><button type="button" onclick="padPress('6')">6</button><button type="button" onclick="padPress('7')">7</button><button type="button" onclick="padPress('8')">8</button><button type="button" onclick="padPress('9')">9</button><span></span><button type="button" onclick="padPress('0')">0</button><button type="button" onclick="padPress('<')" aria-label="Mitayein"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></button></div>
@@ -1729,6 +1731,14 @@
       try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
       autoVerifyPin();
     }
+    /* Keypad tabhi dikhta hai jab PIN wale hisse par tap karein; bahar tap karte hi band */
+    function pinPadOpen(on) {
+      const g = gid('pin-group'), d = gid('pin-dots'); if (!g) return;
+      g.classList.toggle('open', !!on); if (d) d.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) setTimeout(() => { try { gid('pin-pad').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 60);
+    }
+    document.addEventListener('pointerdown', e => { if (!(e.target.closest && e.target.closest('#pin-group'))) pinPadOpen(false); });
+    document.addEventListener('focusin', e => { if (!(e.target.closest && e.target.closest('#pin-group'))) pinPadOpen(false); });
     function pinPadEnable(on) { const p = gid('pin-pad'); if (p) { if (on) p.removeAttribute('data-off'); else p.setAttribute('data-off', ''); } }
     (function () {
       const run = () => {
@@ -1772,7 +1782,7 @@
       try { if (chatOpen) closeChat(); } catch (e) {}
       gid('bottom-nav').style.display = 'none';
       const ls = gid('login-screen'), ph = gid('user-phone-input');
-      ls.classList.add('locked'); ls.style.display = 'flex';
+      ls.classList.add('locked'); ls.style.display = 'flex'; pinPadOpen(false);
       authMode = 'login'; ph.value = currentUser; ph.readOnly = true;
       gid('user-pin-input').value = ''; setAuthMsg('');
       gid('login-sub-text').textContent = 'App locked. PIN daalein.';
@@ -1937,7 +1947,7 @@
     }
 
     function showLoginUI() {
-      lockClear(); lockUIReset();
+      lockClear(); lockUIReset(); pinPadOpen(false);
       try { aiPending = []; if (chatOpen) closeChat(); aiHist = []; chatMsgs = []; } catch (e) {}
       gid('login-screen').style.display = 'flex';
       gid('bottom-nav').style.display = 'none';
