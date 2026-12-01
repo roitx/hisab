@@ -803,10 +803,33 @@
     .mn-bigbtn:hover { filter: brightness(1.15); } .mn-bigbtn:active { transform: scale(.95); }
     @keyframes spkPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(139,92,246,.35); } 50% { box-shadow: 0 0 0 6px rgba(139,92,246,0); } }
     @media (prefers-reduced-motion: reduce) { .spk-btn.speaking { animation: none; } }
+    .login-card.shake { animation: loginShake .4s ease; }
+    @keyframes loginShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+    @media (prefers-reduced-motion: reduce) { .login-card.shake { animation: none; } }
+    /* ===== Login: PIN dots + keypad, biometric, app lock ===== */
+    .pin-wrap .login-input.pin-native { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+    .pin-dots { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 52px; padding: 0 48px; margin-top: 6px; border: 1px solid var(--card-border); border-radius: 14px; background: var(--surface, rgba(255,255,255,.04)); }
+    .pin-dots span { box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; font-weight: 700; color: var(--text-main); transition: all .12s; }
+    .pin-dots span.on { background: var(--primary); border-color: var(--primary); }
+    .pin-dots.show span { width: 28px; height: 36px; border-radius: 8px; }
+    .pin-dots.show span.on { background: transparent; border-color: var(--primary); }
+    .pin-wrap .pin-eye { top: 5px; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .pin-pad button { height: 52px; border-radius: 14px; border: 1px solid var(--card-border); background: var(--chip, rgba(255,255,255,.06)); color: var(--text-main); font-family: inherit; font-size: 1.3rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; touch-action: manipulation; transition: transform .1s, background .15s; }
+    .pin-pad button:active { transform: scale(.94); background: var(--ai-soft, rgba(139,92,246,.2)); }
+    .pin-pad button .ic { width: 22px; height: 22px; margin: 0; }
+    .pin-pad[data-off] { opacity: .4; pointer-events: none; }
+    @media (max-height: 700px) { .pin-pad button { height: 44px; } .pin-pad { gap: 8px; margin-top: 8px; } }
+    .bio-btn { display: none; width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--primary); background: transparent; color: var(--primary); font-family: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; align-items: center; justify-content: center; gap: 8px; }
+    .bio-btn .ic { width: 20px; height: 20px; margin: 0; }
+    .lock-only { display: none; } .login-screen.locked .lock-only { display: inline; }
+    .login-screen.locked #forgot-mode-btn { display: none !important; }
+    .login-screen.locked { z-index: 3000; }
+    #user-phone-input[readonly] { opacity: .75; }
   </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-thumbup" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-thumbdown" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19C5.5 19 2 12 2 12a18 18 0 0 1 5.06-5.94M9.9 4.24A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 5H3z"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-tractor" viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18" cy="18" r="2"/><path d="M3 12V5h7l1.5 7H3"/><path d="M11 12h8a2 2 0 0 1 2 2v2M18 16V8h-4"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><path d="M7 7h.01"/></symbol><symbol id="i-down2" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-translate" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><path d="m18 9-6 6m0-6 6 6"/></symbol><symbol id="i-finger" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .13-5.35 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-thumbup" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-thumbdown" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-compress" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.5 10.5 0 0 1 12 19C5.5 19 2 12 2 12a18 18 0 0 1 5.06-5.94M9.9 4.24A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></symbol><symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 5H3z"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol><symbol id="i-ledger" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol><symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-tractor" viewBox="0 0 24 24"><circle cx="7" cy="16" r="4"/><circle cx="18" cy="18" r="2"/><path d="M3 12V5h7l1.5 7H3"/><path d="M11 12h8a2 2 0 0 1 2 2v2M18 16V8h-4"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></symbol><symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.2A8.4 8.4 0 1 1 21 11.5z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41z"/><path d="M7 7h.01"/></symbol><symbol id="i-down2" viewBox="0 0 24 24"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76V6h6v4.76l2 3.24H7z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-translate" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol></defs></svg>
 
   <!-- We have moved notification (7 sec baad apne aap hat jata hai) -->
   <div class="move-toast" id="move-toast" role="status" aria-live="polite">
@@ -835,10 +858,10 @@
         <div id="pin-group">
           <label class="login-label" for="user-pin-input" id="pin-label">PIN</label>
           <div class="pin-wrap">
-            <input type="password" id="user-pin-input" class="login-input" placeholder="PIN" maxlength="6" inputmode="numeric" autocomplete="off"
-                   oninput="this.value=this.value.replace(/\D/g,'')">
+            <input type="password" id="user-pin-input" class="login-input pin-native" maxlength="6" inputmode="none" readonly autocomplete="off" tabindex="-1" aria-hidden="true"><div class="pin-dots" id="pin-dots" role="img" aria-label="PIN"><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <button type="button" class="pin-eye" id="pin-eye" onclick="togglePinVisibility()" aria-label="PIN dikhayein / chhupayein"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
           </div>
+          <div class="pin-pad" id="pin-pad" role="group" aria-label="PIN keypad"><button type="button" onclick="padPress('1')">1</button><button type="button" onclick="padPress('2')">2</button><button type="button" onclick="padPress('3')">3</button><button type="button" onclick="padPress('4')">4</button><button type="button" onclick="padPress('5')">5</button><button type="button" onclick="padPress('6')">6</button><button type="button" onclick="padPress('7')">7</button><button type="button" onclick="padPress('8')">8</button><button type="button" onclick="padPress('9')">9</button><span></span><button type="button" onclick="padPress('0')">0</button><button type="button" onclick="padPress('<')" aria-label="Mitayein"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></button></div>
         </div>
 
         <!-- Naye account ya PIN reset ke time hi dikhta hai -->
@@ -857,9 +880,11 @@
         <div class="auth-msg" id="auth-msg" role="alert"></div>
 
         <button class="btn-action" style="width: 100%; padding: 14px; margin-top: 16px; font-size: 1rem;" id="login-btn-txt" onclick="submitAuth()">Login</button>
+        <button type="button" class="bio-btn" id="bio-btn" onclick="bioUnlock()"><svg class="ic" aria-hidden="true"><use href="#i-finger"/></svg><span>Fingerprint / Face se kholein</span></button>
 
         <div class="auth-links">
           <span class="forgot-link" onclick="toggleForgotMode()" id="forgot-mode-btn">PIN bhool gaye?</span>
+          <span class="forgot-link lock-only" onclick="logoutUser()">Logout karein</span>
         </div>
       </div>
     </div>
@@ -1259,6 +1284,15 @@
         <option value="15">15 minute baad</option>
         <option value="30">30 minute baad</option>
       </select>
+      <div class="theme-lbl" style="margin-top:14px;">App lock (dobara PIN maangna)</div>
+      <select id="applock-sel" class="modal-input" style="margin-bottom:8px;" onchange="setAppLock(this.value)">
+        <option value="">Band</option>
+        <option value="0">Background se aate hi</option>
+        <option value="1">1 minute baad</option>
+        <option value="5">5 minute baad</option>
+        <option value="15">15 minute baad</option>
+      </select>
+      <button class="sheet-btn" id="bio-set-btn" onclick="bioToggle()"><svg class="ic" aria-hidden="true"><use href="#i-finger"/></svg> <span>Fingerprint / Face unlock</span></button>
       <div class="theme-lbl" style="margin-top:16px;color:var(--danger)">Danger Zone</div>
       <button class="sheet-btn" style="color:var(--danger)" onclick="closeModal('settings-modal'); openDangerModal('data')"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Sirf poora khata saaf karein</button>
       <button class="sheet-btn" style="color:var(--danger)" onclick="closeModal('settings-modal'); openDangerModal('account')"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg> Account hamesha ke liye delete karein</button>
@@ -1457,6 +1491,7 @@
           <tr><td><code>ah_user_phone</code>, <code>ah_last_phone</code></td><td>Login yaad rakhna</td><td>Logout tak (last number alag rehta hai)</td></tr>
           <tr><td><code>ah_pin_*</code>, <code>ah_sec_q_*</code>, <code>ah_sec_ans_*</code></td><td>PIN aur security answer ka hash (offline login)</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_autologout</code>, <code>ah_last_backup_*</code>, <code>ah_backup_nag_*</code></td><td>Auto-logout ka samay aur backup yaad dilane ki tarikh</td><td>Jab tak browser data clear na ho</td></tr>
+          <tr><td><code>ah_applock</code>, <code>ah_locked</code>, <code>ah_bio_*</code></td><td>App lock setting aur fingerprint / face unlock ka credential ID (fingerprint ya chehre ka data nahi)</td><td>Jab tak aap band na karein ya logout/delete na karein</td></tr>
           <tr><td><code>ah_fail_*</code>, <code>ah_lock_*</code></td><td>Galat PIN ginti aur 60 second ka lock</td><td>Chhota samay</td></tr>
           <tr><td><code>ah_tx_*</code>, <code>ah_pend_*</code></td><td>Khata ki copy aur jo entries sync hona baaki hain</td><td>Jab tak browser data clear na ho</td></tr>
           <tr><td><code>ah_budgets_*</code>, <code>ah_recurring_*</code>, <code>ah_chat_*</code></td><td>Budget, har-mahine ki entries aur Munim chat ki yaaddasht</td><td>Jab tak browser data clear na ho</td></tr>
@@ -1538,7 +1573,8 @@
       changeLanguage(currentLang);
 
       gid('login-screen').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitAuth(); } });
-      if (currentUser) enterApp(); else { render(); showLoginUI(); }
+      if (currentUser) { enterApp(); if (LS.getItem('ah_locked') === currentUser || lockDue(parseInt(LS.getItem('ah_hidden_at') || '0', 10))) lockApp(); }
+      else { render(); showLoginUI(); }
     });
 
     function changeLanguage(lang) {
@@ -1653,11 +1689,136 @@
       m.className = 'auth-msg' + (text ? (' ' + (type || 'err')) : '');
     }
     function togglePinVisibility() {
-      const i = gid('user-pin-input');
-      const show = i.type === 'password';
-      i.type = show ? 'text' : 'password';
-      gid('pin-eye').innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${show ? 'i-eyeoff' : 'i-eye'}"/></svg>`;
+      pinShow = !pinShow;
+      gid('pin-eye').innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${pinShow ? 'i-eyeoff' : 'i-eye'}"/></svg>`;
+      renderDots();
     }
+
+    /* ---------- PIN dots + keypad ---------- */
+    let pinShow = false, lockTimer = null, appLocked = false;
+    function renderDots() {
+      const i = gid('user-pin-input'), box = gid('pin-dots'); if (!i || !box) return;
+      const v = i.value; box.classList.toggle('show', pinShow);
+      [...box.children].forEach((d, k) => { d.className = k < v.length ? 'on' : ''; d.textContent = (pinShow && k < v.length) ? v[k] : ''; });
+    }
+    function padPress(k) {
+      const pad = gid('pin-pad'); if (!pad || pad.hasAttribute('data-off')) return;
+      const i = gid('user-pin-input');
+      if (k === '<') i.value = i.value.slice(0, -1); else if (i.value.length < 6) i.value += k; else return;
+      try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+      autoVerifyPin();
+    }
+    function pinPadEnable(on) { const p = gid('pin-pad'); if (p) { if (on) p.removeAttribute('data-off'); else p.setAttribute('data-off', ''); } }
+    (function () {
+      const run = () => {
+        const i = gid('user-pin-input'); if (!i) return;
+        const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(i, 'value', { configurable: true, get() { return d.get.call(this); }, set(v) { d.set.call(this, v); renderDots(); } });   // kahin se bhi value badle, dots update
+        renderDots();
+        document.addEventListener('keydown', e => {      // computer keyboard se bhi PIN
+          if (gid('login-screen').style.display === 'none' || e.ctrlKey || e.metaKey || e.altKey) return;
+          const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.id !== 'user-pin-input') return;
+          if (/^\d$/.test(e.key)) { padPress(e.key); e.preventDefault(); } else if (e.key === 'Backspace') { padPress('<'); e.preventDefault(); }
+        });
+      };
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', run) : run();
+    })();
+
+    /* ---------- Baaki try + live lock countdown ---------- */
+    function lockClear() { if (lockTimer) { clearInterval(lockTimer); lockTimer = null; } pinPadEnable(true); }
+    function lockTick(phone) {
+      lockClear();
+      const upd = () => {
+        const w = lockSecondsLeft(phone);
+        if (w <= 0) { lockClear(); setAuthMsg(''); return; }
+        pinPadEnable(false);
+        setAuthMsg(`Bahut baar galat PIN. ${w} second baad dobara try karein.`);
+      };
+      upd(); if (lockSecondsLeft(phone) > 0) lockTimer = setInterval(upd, 1000);
+    }
+
+    /* ---------- App lock: session rehta hai, par dobara PIN / fingerprint maangta hai ---------- */
+    const appLockMin = () => { const v = LS.getItem('ah_applock'); return (v === null || v === '') ? -1 : parseInt(v, 10); };
+    function setAppLock(v) {
+      if (v === '') LS.removeItem('ah_applock'); else LS.setItem('ah_applock', v);
+      LS.removeItem('ah_hidden_at'); lastActive = Date.now();
+      showToast(v === '' ? 'App lock band hai.' : (v === '0' ? 'Ab app background se aate hi PIN maangega.' : `${v} minute baad app lock ho jayega.`));
+    }
+    const lockDue = since => { const m = appLockMin(); return m >= 0 && since > 0 && Date.now() - since >= m * 60000; };
+    function lockApp() {
+      if (!currentUser || appLocked) return;
+      appLocked = true; LS.setItem('ah_locked', currentUser);
+      try { if (chatOpen) closeChat(); } catch (e) {}
+      gid('bottom-nav').style.display = 'none';
+      const ls = gid('login-screen'), ph = gid('user-phone-input');
+      ls.classList.add('locked'); ls.style.display = 'flex';
+      authMode = 'login'; ph.value = currentUser; ph.readOnly = true;
+      gid('user-pin-input').value = ''; setAuthMsg('');
+      gid('login-sub-text').textContent = 'App locked. PIN daalein.';
+      acctState = 'unknown'; acctCache = null; applyAuthUI();
+      checkUserExistingStatus();
+      if (bioOn(currentUser)) setTimeout(bioUnlock, 350);
+    }
+    function lockUIReset() {
+      appLocked = false; LS.removeItem('ah_locked');
+      gid('login-screen').classList.remove('locked'); gid('user-phone-input').readOnly = false;
+      gid('login-sub-text').textContent = 'Mobile & Security PIN Login';
+    }
+    function unlockApp() {
+      lockUIReset(); LS.removeItem('ah_hidden_at');
+      gid('login-screen').style.display = 'none'; gid('bottom-nav').style.display = 'flex'; lastActive = Date.now();
+    }
+    function markHidden() { if (currentUser && !appLocked && appLockMin() >= 0) LS.setItem('ah_hidden_at', String(Date.now())); }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return markHidden();
+      if (!currentUser || appLocked) return;
+      if (lockDue(parseInt(LS.getItem('ah_hidden_at') || '0', 10))) lockApp(); else LS.removeItem('ah_hidden_at');
+    });
+    window.addEventListener('pagehide', markHidden);
+    setInterval(() => { const m = appLockMin(); if (m > 0 && currentUser && !appLocked && Date.now() - lastActive > m * 60000) lockApp(); }, 15000);
+
+    /* ---------- Fingerprint / Face unlock (WebAuthn, phone ke andar hi check hota hai) ---------- */
+    const bioOn = p => !!LS.getItem('ah_bio_' + p);
+    const b64 = { enc: u => btoa(String.fromCharCode(...new Uint8Array(u))), dec: t => Uint8Array.from(atob(t), c => c.charCodeAt(0)) };
+    async function bioAvailable() {
+      try { return !!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; }
+    }
+    async function bioEnable() {
+      if (!currentUser) return false;
+      if (!(await bioAvailable())) { showToast('Is phone ya browser me fingerprint / face unlock nahi mila.'); return false; }
+      try {
+        const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: 'Aasaan Hisaab' },
+          user: { id: new TextEncoder().encode(currentUser), name: currentUser, displayName: currentUser },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000 } });
+        LS.setItem('ah_bio_' + currentUser, b64.enc(c.rawId)); bioLabel();
+        showToast('Fingerprint / Face unlock chalu ho gaya.'); return true;
+      } catch (e) { showToast('Unlock chalu nahi hua. Dobara try karein.'); return false; }
+    }
+    async function bioUnlock() {
+      const phone = gid('user-phone-input').value.trim(), id = LS.getItem('ah_bio_' + phone); if (!id) return;
+      try {
+        await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)),
+          allowCredentials: [{ type: 'public-key', id: b64.dec(id), transports: ['internal'] }], userVerification: 'required', timeout: 60000 } });
+        enterAppFor(phone);
+      } catch (e) { setAuthMsg('Fingerprint / Face se unlock nahi hua. PIN se kholein.'); }
+    }
+    function bioLabel() { const b = gid('bio-set-btn'); if (b) b.querySelector('span').textContent = 'Fingerprint / Face unlock: ' + (currentUser && bioOn(currentUser) ? 'Chalu' : 'Band'); }
+    async function bioToggle() {
+      if (!currentUser) return;
+      if (bioOn(currentUser)) { LS.removeItem('ah_bio_' + currentUser); bioLabel(); return showToast('Fingerprint / Face unlock band kar diya.'); }
+      await bioEnable();
+    }
+    function bioRefresh() {
+      const b = gid('bio-btn'); if (!b) return; const ph = gid('user-phone-input').value.trim();
+      b.style.display = (authMode === 'login' && /^\d{10}$/.test(ph) && bioOn(ph)) ? 'flex' : 'none';
+    }
+    function bioOffer() {
+      if (!currentUser || bioOn(currentUser) || LS.getItem('ah_bionag_' + currentUser)) return;
+      bioAvailable().then(ok => { if (!ok || !currentUser) return; LS.setItem('ah_bionag_' + currentUser, '1'); showToast('Agli baar fingerprint / face se jaldi kholein?', 'Chalu karo', () => bioEnable(), 9000); });
+    }
+    const _applyAuthUI = applyAuthUI;
+    applyAuthUI = function () { _applyAuthUI(); bioRefresh(); };
 
     function applyAuthUI() {
       const hint = gid('auth-hint'), btn = gid('login-btn-txt'), pinLabel = gid('pin-label'), pin = gid('user-pin-input');
@@ -1697,7 +1858,7 @@
         pinLabel.textContent = 'Naya 6-digit PIN banayein'; pin.placeholder = 'Naya PIN (6 digit)';
         forgot.style.display = 'none';
       } else if (acctState === 'existing') {
-        hint.textContent = 'Account mil gaya. Apna PIN daalein.';
+        hint.textContent = 'Account mil gaya. PIN daalte hi login ho jayega.';
         hint.classList.add('good');
         btn.textContent = 'Login';
         pin.placeholder = 'PIN';
@@ -1722,6 +1883,7 @@
       const phone = gid('user-phone-input').value.trim();
       const tok = ++lookupToken;
       setAuthMsg('');
+      lockClear(); if (phone.length === 10 && lockSecondsLeft(phone) > 0) lockTick(phone);
       if (phone.length !== 10) { acctState = 'unknown'; acctCache = null; applyAuthUI(); return; }
       acctState = 'checking'; applyAuthUI();
       const r = await resolveAccount(phone);
@@ -1729,8 +1891,22 @@
       acctCache = r.acct;
       acctState = r.acct ? 'existing' : (r.reach ? 'new' : 'offline');
       applyAuthUI();
+      autoVerifyPin();      // PIN pehle hi bhar diya ho (ya autofill hua ho) to turant verify
     }
 
+    /* PIN poora hote hi apne aap verify. 4 aur 6 digit dono PIN chalte hain, isliye 4 digit par tabhi
+       submit hota hai jab wo sahi mile (galat try ginti me nahi judte). 6 digit poore hone par normal verify chalta hai. */
+    async function autoVerifyPin() {
+      if (authMode !== 'login' || authBusy || acctState !== 'existing' || !acctCache) return;
+      const phone = gid('user-phone-input').value.trim(), inp = gid('user-pin-input'), pin = inp.value;
+      if (!/^\d{10}$/.test(phone) || !/^(\d{4}|\d{6})$/.test(pin)) return;
+      if (pin.length === 4) {
+        let ok = false;
+        try { ok = await secretMatches(phone, 'pin', acctCache.pin, pin); } catch (e) {}
+        if (!ok || inp.value !== pin) return;      // galat ya user ne beech me badal diya: ruko, shayad 6 digit PIN hai
+      }
+      submitAuth();
+    }
     function toggleForgotMode() {
       authMode = authMode === 'forgot' ? 'login' : 'forgot';
       setAuthMsg('');
@@ -1740,6 +1916,7 @@
     }
 
     function showLoginUI() {
+      lockClear(); lockUIReset();
       try { aiPending = []; if (chatOpen) closeChat(); aiHist = []; chatMsgs = []; } catch (e) {}
       gid('login-screen').style.display = 'flex';
       gid('bottom-nav').style.display = 'none';
@@ -1791,14 +1968,17 @@
       setAuthMsg('');
       if (!/^\d{10}$/.test(phone)) return setAuthMsg('Sahi 10 digit mobile number daalein.');
       const wait = lockSecondsLeft(phone);
-      if (wait > 0) return setAuthMsg(`Bahut baar galat try hua. ${wait} second baad dobara try karein.`);
+      if (wait > 0) return lockTick(phone);
+      const oldTxt = btn.textContent;
       authBusy = true; btn.disabled = true; btn.style.opacity = '0.7';
+      if (authMode === 'login' && acctState === 'existing') btn.textContent = 'Verify ho raha hai…';
       try {
         if (authMode === 'forgot') await doReset(phone); else await doLogin(phone);
       } catch (e) {
         setAuthMsg('Kuch gadbad ho gayi. Dobara try karein.');
       } finally {
         authBusy = false; btn.disabled = false; btn.style.opacity = '';
+        if (btn.textContent === 'Verify ho raha hai…') btn.textContent = oldTxt;
       }
     }
 
@@ -1823,7 +2003,14 @@
       if (!/^(\d{4}|\d{6})$/.test(pin)) return setAuthMsg('Apna PIN daalein.');
       if (!(await secretMatches(phone, 'pin', r.acct.pin, pin))) {
         registerFail(phone);
-        return setAuthMsg('Galat PIN. Bhool gaye ho to neeche "PIN bhool gaye?" dabayein.');
+        const pi = gid('user-pin-input'), card = document.querySelector('.login-card');
+        pi.value = '';
+        if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+        try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+        try { pi.focus(); } catch (e) {}
+        if (lockSecondsLeft(phone) > 0) return lockTick(phone);
+        const left = 5 - parseInt(LS.getItem(`ah_fail_${phone}`) || '0', 10);
+        return setAuthMsg(left <= 1 ? 'Galat PIN. Sirf 1 try bacha hai, phir 60 second ka lock lagega.' : `Galat PIN. ${left} try bache hain. Bhool gaye ho to neeche "PIN bhool gaye?" dabayein.`);
       }
       clearFails(phone);
       // Purana plain-text PIN/answer ho to hash me badal do
@@ -1887,6 +2074,7 @@
     }
 
     function enterAppFor(phone, welcomeMsg) {
+      if (appLocked && phone === currentUser) { gid('user-pin-input').value = ''; setAuthMsg(''); unlockApp(); return; }
       currentUser = phone;
       LS.setItem('ah_user_phone', phone);
       LS.setItem('ah_last_phone', phone);
@@ -1895,6 +2083,7 @@
       setAuthMsg('');
       enterApp();
       if (welcomeMsg) showToast(welcomeMsg);
+      setTimeout(bioOffer, 6000);
     }
 
     function enterApp() {
@@ -1907,7 +2096,7 @@
       syncFromFirebase();
       render();
       window.scrollTo(0, 0);
-      try { const sel = gid('autologout-sel'); if (sel) sel.value = String(autoLogoutMin()); } catch (e) {}
+      try { const sel = gid('autologout-sel'); if (sel) sel.value = String(autoLogoutMin()); gid('applock-sel').value = LS.getItem('ah_applock') || ''; bioLabel(); } catch (e) {}
       setTimeout(backupNag, 5000);
     }
 
@@ -1993,7 +2182,7 @@
       }
     }
     function wipeLocalAccount(user) {
-      ['ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_', 'ah_chat_']
+      ['ah_bio_', 'ah_bionag_', 'ah_pin_nag_', 'ah_pin_', 'ah_sec_q_', 'ah_sec_ans_', 'ah_tx_', 'ah_pend_', 'ah_budgets_', 'ah_recurring_', 'ah_fail_', 'ah_lock_', 'ah_last_backup_', 'ah_backup_nag_', 'ah_chat_']
         .forEach(k => LS.removeItem(k + user));
       LS.removeItem('ah_user_phone');
       if (LS.getItem('ah_last_phone') === user) LS.removeItem('ah_last_phone');
