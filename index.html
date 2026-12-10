@@ -3032,6 +3032,7 @@
           const body = await r.text(); let d = null; try { d = JSON.parse(body); } catch (e) {}
           const c = d && d.choices && d.choices[0], txt = (c && c.message && c.message.content) || (d && ((d.content && d.content[0] && d.content[0].text) || d.response || d.result || d.text));
           if (r.ok && txt) return String(txt);
+          if (r.status === 429) { lastMsg = 'RATE_LIMIT: ' + ((d && d.error && (d.error.message || d.error)) || 'Bahut zyada requests — thodi der baad try karo.'); break; }
           lastMsg = 'HTTP ' + r.status + ' - ' + ((d && ((d.error && (d.error.message || d.error)) || d.message)) || body.slice(0, 150));
           console.warn('Munim AI server reply (' + model + '):', body.slice(0, 500));
         } catch (e) { lastMsg = e.message; console.warn('Munim AI fetch error (' + model + '):', e); }
@@ -3093,7 +3094,7 @@ JSON: {"intent":"add|ask|remind|budget|delete_last|greet|chat","suggestions":[],
 
     function localAsk(q) {
       const t = sumTx(periodTx()), gs = partyGroups(), per = PERIOD_LABELS[selectedPeriod];
-      const why = /Failed to fetch|NetworkError|Load failed/i.test(aiErr) ? 'AI server tak request nahi pahunchi (internet ya proxy ka origin/CORS block)' : /HTTP/.test(aiErr) ? 'AI server ne error diya (' + aiErr + ')' : 'AI ka jawab samajh nahi aaya';
+      const why = /^RATE_LIMIT: /.test(aiErr) ? aiErr.replace(/^RATE_LIMIT: /, '') : /Failed to fetch|NetworkError|Load failed/i.test(aiErr) ? 'AI server tak request nahi pahunchi (internet ya proxy ka origin/CORS block)' : /HTTP/.test(aiErr) ? 'AI server ne error diya (' + aiErr + ')' : 'AI ka jawab samajh nahi aaya';
       const line = g => `${g.name}: ₹${fmt(Math.abs(g.bal))}`;
       let out;
       const catHit = (AI_CAT_MAP.find(c => c[0].test(q)) || [0, null])[1] || ['Farming', 'Ration', 'Rent', 'Fuel', 'Mandi', 'Salary', 'Health', 'Education', 'Transport', 'Bills', 'Shopping', 'Dukaan'].find(c => new RegExp('\\b' + c + '\\b', 'i').test(q));
